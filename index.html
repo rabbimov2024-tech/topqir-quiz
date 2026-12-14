@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Topqir Quiz</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 8px 0;
+    }
+    .muted {
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+    .btn-success {
+      background: #16a34a;
+      color: #fff;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 11px;
+      margin-top: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .badge {
+      display: inline-block;
+      background: #334155;
+      color: #93c5fd;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .ref-box {
+      background: #0f172a;
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+      word-break: break-all;
+      color: #93c5fd;
+    }
+    .notify-preview {
+      background: #0f172a;
+      border-left: 4px solid #22c55e;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .msg {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #fde047;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Topqir Quiz</h1>
+    <div class="muted">
+      Savollar 1-pog‘onadan 10-pog‘onagacha qiyinlashib boradi (<b>1 000 so‘m</b>dan <b>10 000 so‘m</b>gacha).<br />
+      Har bir taklif qilingan do‘st uchun: <b>+5 000 so‘m</b>.
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Balans</div>
+        <div class="stat-val" id="balance">0 so‘m</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Bugungi pog‘ona</div>
+        <div class="stat-val" id="todayCount">0 / 10</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Taklif qilinganlar</div>
+        <div class="stat-val" id="refsCount">0 / 10</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Kanal holati</div>
+        <div class="stat-val" id="subStatus">Tekshirilmagan</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" onclick="openChannel()">1. @topqir_quiz kanaliga obuna bo‘lish</button>
+    <button class="btn btn-success" onclick="confirmSubscription()">2. Obunani tasdiqlash</button>
+    <div class="msg" id="subMsg"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:bold; margin-bottom:6px;">Referal havola (+5 000 so‘m / odam)</div>
+    <div class="muted">Do‘stlaringizni taklif qiling — har bir yangi kirgan odam uchun <b>5 000 so‘m</b> qo‘shiladi.</div>
+    <div class="ref-box" id="refLinkBox"></div>
+    <button class="btn btn-primary" onclick="copyRefLink()">Referal havolani nusxalash</button>
+    <button class="btn btn-secondary" onclick="simulateReferral()">Sinov: Yangi odam kirdi (+5 000 so‘m)</button>
+    <div class="notify-preview" id="botNotifyPreview">
+      <b>Botdan keladigan xabar namunasi:</b><br />
+      Sizning havolangiz orqali yangi ishtirokchi botga kirdi! Balansingizga <b>5 000 so‘m</b> qo‘shildi. Do‘stlaringizni ham chaqiring — har bir do‘st uchun +5 000 so‘m va 10 000 so‘mgacha pog‘onali savollar sizni kutmoqda!
+    </div>
+    <div class="msg" id="refMsg"></div>
+  </div>
+
+  <div class="card" id="quizBox">
+    <div class="badge" id="levelBadge">Pog‘ona: Tayyor</div>
+    <div id="qText" style="font-weight:bold; font-size:15px;">1-savoldan boshlash uchun avval kanalga obuna bo‘ling</div>
+    <div id="optionsBox"></div>
+    <button class="btn btn-primary" id="startBtn" onclick="nextQuestion()">Keyingi savolni ochish</button>
+    <div class="msg" id="msgBox"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-weight:bold; margin-bottom:6px;">Pul yechish</div>
+    <div class="muted">
+      Minimal summa: <b>200 000 so‘m</b> va kamida <b>10 ta odam</b> qo‘shish sharti.
+    </div>
+    <button class="btn btn-secondary" onclick="checkWithdraw()">Pul yechishni tekshirish</button>
+    <div class="msg" id="withdrawMsg"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
+
+    const BOT_USERNAME = "QuizvantaBot";
+    const CHANNEL_URL = "https://t.me/topqir_quiz";
+    const REF_REWARD = 5000;
+
+    const LEVELS = [
+      { stage: 1, levelName: "Oson (1-pog‘ona)", reward: 1000, q: "1-savol: O‘zbekiston poytaxti qaysi shahar?", opts: ["Samarqand", "Toshkent", "Buxoro", "Xiva"], ans: 1 },
+      { stage: 2, levelName: "Oson (2-pog‘ona)", reward: 1000, q: "2-savol: Bir sutkada necha soat bor?", opts: ["12 soat", "20 soat", "24 soat", "30 soat"], ans: 2 },
+      { stage: 3, levelName: "Oson–O‘rta (3-pog‘ona)", reward: 2000, q: "3-savol: Futbolda asosiy vaqt necha daqiqa davom etadi?", opts: ["80 daqiqa", "90 daqiqa", "100 daqiqa", "75 daqiqa"], ans: 1 },
+      { stage: 4, levelName: "Oson–O‘rta (4-pog‘ona)", reward: 2000, q: "4-savol: Yer sayyorasidagi eng katta okean qaysi?", opts: ["Hind okeani", "Atlantika okeani", "Tinch okeani", "Shimoliy Muz okeani"], ans: 2 },
+      { stage: 5, levelName: "O‘rta (5-pog‘ona)", reward: 3500, q: "5-savol: Kimyoviy davriy jadvalda «Au» belgisi qaysi elementni bildiradi?", opts: ["Kumush", "Alyuminiy", "Oltin", "Argon"], ans: 2 },
+      { stage: 6, levelName: "O‘rta (6-pog‘ona)", reward: 3500, q: "6-savol: Fizikada elektr qarshiligi o‘lchov birligi nima?", opts: ["Farad", "Genri", "Om", "Tesla"], ans: 2 },
+      { stage: 7, levelName: "Qiyinroq (7-pog‘ona)", reward: 5000, q: "7-savol: Yerdan Quyoshgacha bo‘lgan o‘rtacha masofa qanday ataladi va qancha?", opts: ["1 astronomik birlik (~150 mln km)", "1 yorug‘lik yili (~9,46 trln km)", "1 parsek (~30 trln km)", "1 astronomik birlik (~384 ming km)"], ans: 0 },
+      { stage: 8, levelName: "Qiyinroq (8-pog‘ona)", reward: 5000, q: "8-savol: Qaysi daryo Janubiy Amerikada oqmaydi?", opts: ["Amazonka", "Parana", "Orinoko", "Mekong"], ans: 3 },
+      { stage: 9, levelName: "Qiyin (9-pog‘ona)", reward: 7500, q: "9-savol: Alisher Navoiyning «Xamsa»sidagi birinchi doston qaysi?", opts: ["Layli va Majnun", "Farhod va Shirin", "Hayrat ul-abror", "Sab’ai sayyor"], ans: 2 },
+      { stage: 10, levelName: "Eng qiyin — Final (10-pog‘ona)", reward: 10000, q: "10-savol: Jahon tarixida birinchi bo‘lib Yerning sun’iy yo‘ldoshi uchirilgan yil qaysi?", opts: ["1957-yil", "1961-yil", "1969-yil", "1955-yil"], ans: 0 }
+    ];
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let state = JSON.parse(localStorage.getItem("topqir_state_v5") || "{}");
+    if (!state.balance) state.balance = 0;
+    if (!state.refs) state.refs = 0;
+    if (!state.subscribed) state.subscribed = false;
+    if (!state.myCode) {
+      const tgId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : "user1";
+      state.myCode = "ref_" + tgId;
+    }
+    if (!state.days) state.days = {};
+    if (!state.days[todayKey]) state.days[todayKey] = { step: 0, answered: 0, waitingAnswer: false };
+
+    function getRefLink() {
+      return `https://t.me/${BOT_USERNAME}?startapp=${state.myCode}`;
+    }
+
+    function saveState() {
+      localStorage.setItem("topqir_state_v5", JSON.stringify(state));
+      renderStats();
+    }
+
+    function renderStats() {
+      document.getElementById("balance").innerText = state.balance.toLocaleString("ru-RU") + " so‘m";
+      document.getElementById("todayCount").innerText = state.days[todayKey].answered + " / 10";
+      document.getElementById("refsCount").innerText = state.refs + " / 10";
+      document.getElementById("subStatus").innerText = state.subscribed ? "Obuna tasdiqlangan" : "Majburiy obuna";
+      document.getElementById("refLinkBox").innerText = getRefLink();
+    }
+
+    function openChannel() {
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(CHANNEL_URL);
+      else window.open(CHANNEL_URL, "_blank");
+    }
+
+    function confirmSubscription() {
+      state.subscribed = true;
+      saveState();
+      document.getElementById("subMsg").innerText = "Obuna tasdiqlandi! Endi savollarni boshlashingiz mumkin.";
+    }
+
+    function copyRefLink() {
+      const link = getRefLink();
+      const refMsg = document.getElementById("refMsg");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          refMsg.innerText = "Referal havola nusxalandi! Do‘stlaringizga yuboring.";
+        }).catch(() => {
+          refMsg.innerText = "Havolani qo‘lda nusxalang: " + link;
+        });
+      } else {
+        refMsg.innerText = "Havola: " + link;
+      }
+    }
+
+    function simulateReferral() {
+      const sampleName = "Yangi Foydalanuvchi #" + (state.refs + 1);
+      state.refs += 1;
+      state.balance += REF_REWARD;
+      saveState();
+
+      const text =
+        `Sizning havolangiz orqali ${sampleName} botga kirdi! ` +
+        `Balansingizga 5 000 so‘m qo‘shildi. Do‘stlaringizni ham chaqiring — ` +
+        `har bir do‘st uchun +5 000 so‘m va 10 000 so‘mgacha pog‘onali savollar sizni kutmoqda!`;
+
+      document.getElementById("botNotifyPreview").innerHTML = `<b>Botdan kelgan xabar:</b><br />${text}`;
+      document.getElementById("refMsg").innerText = `+5 000 so‘m qo‘shildi! Jami taklif qilinganlar: ${state.refs} ta.`;
+    }
+
+    function nextQuestion() {
+      const msgBox = document.getElementById("msgBox");
+      msgBox.innerText = "";
+
+      if (!state.subscribed) {
+        msgBox.innerText = "Avval @topqir_quiz kanaliga obuna bo‘ling va «2. Obunani tasdiqlash» tugmasini bosing.";
+        return;
+      }
+
+      const day = state.days[todayKey];
+      if (day.waitingAnswer) {
+        msgBox.innerText = "Avval joriy savolga javob bering.";
+        return;
+      }
+
+      if (day.answered >= 10) {
+        document.getElementById("levelBadge").innerText = "Bugungi bosqich yakunlandi";
+        document.getElementById("qText").innerText = "Bugun 10 ta savolning barchasidan o‘tdingiz!";
+        document.getElementById("optionsBox").innerHTML = "";
+        msgBox.innerText = "Ertaga yangi kun boshlanadi.";
+        return;
+      }
+
+      const item = LEVELS[day.step];
+      day.waitingAnswer = true;
+
+      document.getElementById("levelBadge").innerText =
+        item.levelName + " • Mukofot: +" + item.reward.toLocaleString("ru-RU") + " so‘m";
+      document.getElementById("qText").innerText = item.q;
+
+      const optBox = document.getElementById("optionsBox");
+      optBox.innerHTML = "";
+
+      item.opts.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.innerText = opt;
+        b.onclick = () => answerQuestion(item, i === item.ans, item.opts[item.ans]);
+        optBox.appendChild(b);
+      });
+
+      saveState();
+    }
+
+    function answerQuestion(item, isCorrect, correctText) {
+      const day = state.days[todayKey];
+      const msgBox = document.getElementById("msgBox");
+
+      day.waitingAnswer = false;
+      day.answered += 1;
+      day.step = (day.step + 1) % LEVELS.length;
+
+      if (isCorrect) {
+        state.balance += item.reward;
+        msgBox.innerText = "To‘g‘ri! +" + item.reward.toLocaleString("ru-RU") + " so‘m balansingizga qo‘shildi.";
+      } else {
+        msgBox.innerText = "Noto‘g‘ri. To‘g‘ri javob: " + correctText;
+      }
+
+      document.getElementById("optionsBox").innerHTML = "";
+      saveState();
+    }
+
+    function checkWithdraw() {
+      const wMsg = document.getElementById("withdrawMsg");
+      if (state.balance < 200000) {
+        wMsg.innerText = "Pul yechish uchun balans kamida 200 000 so‘m bo‘lishi kerak.";
+        return;
+      }
+      if (state.refs < 10) {
+        wMsg.innerText = "Pul yechish uchun botga kamida 10 ta odam qo‘shishingiz kerak.";
+        return;
+      }
+      wMsg.innerText = "Barcha shartlar bajarildi! Pul yechishga tayyor.";
+    }
+
+    renderStats();
+  </script>
+</body>
+</html>
