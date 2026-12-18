@@ -6,114 +6,154 @@
   <title>Topqir Quiz</title>
   <style>
     :root {
-      --bg: #090c16;
-      --card: #12182b;
-      --card2: #19213a;
-      --line: rgba(148, 163, 255, 0.2);
+      --bg: #070913;
+      --bg-grad: radial-gradient(circle at 18% 0%, rgba(124, 58, 237, 0.34), transparent 46%),
+                 radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.2), transparent 42%),
+                 radial-gradient(circle at 50% 100%, rgba(14, 165, 233, 0.14), transparent 50%);
+      --card: rgba(17, 22, 42, 0.92);
+      --card-2: rgba(27, 35, 64, 0.92);
+      --line: rgba(167, 139, 250, 0.22);
+      --line-gold: rgba(251, 191, 36, 0.45);
       --gold: #fbbf24;
-      --gold2: #f59e0b;
-      --violet: #7c3aed;
-      --cyan: #22d3ee;
+      --gold-2: #f59e0b;
+      --violet: #8b5cf6;
+      --indigo: #4f46e5;
+      --cyan: #38bdf8;
       --ok: #22c55e;
       --err: #ef4444;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #9aa8c7;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.26), transparent 45%), var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg-grad), var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 12px 12px 86px;
+      padding: 12px 12px 88px;
     }
     .wrap { max-width: 520px; margin: 0 auto; }
+
     .top {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 10px 12px; box-shadow: 0 10px 28px rgba(0,0,0,0.35);
     }
-    .user { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .user { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .badges { display: flex; flex-shrink: 0; }
     .badge {
-      width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-      font-weight: 800; font-size: 12px; border: 2px solid var(--card);
+      width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; font-size: 12px; border: 2px solid #11162a;
     }
-    .b1 { background: #6d28d9; color: #fff; }
-    .b2 { background: #f59e0b; color: #111; margin-left: -9px; }
-    .uname { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b1 { background: linear-gradient(135deg, #7c3aed, #2563eb); color: #fff; }
+    .b2 { background: linear-gradient(135deg, #fbbf24, #ea580c); color: #0f172a; margin-left: -10px; }
+    .uname { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .usub { font-size: 11px; color: var(--muted); }
     .tbtns { display: flex; gap: 6px; }
     .ibtn {
-      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--card2); color: var(--text); font-size: 15px; cursor: pointer;
+      width: 35px; height: 35px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--card-2); color: var(--text); font-size: 15px; cursor: pointer;
+      transition: transform .12s ease, border-color .15s ease;
     }
+    .ibtn:active { transform: scale(.94); }
+
     .strip {
       margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: linear-gradient(90deg, rgba(124, 58, 237, 0.2), rgba(251, 191, 36, 0.16));
-      border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+      background: linear-gradient(120deg, rgba(139,92,246,0.24), rgba(251,191,36,0.18));
+      border: 1px solid var(--line-gold); border-radius: 16px; padding: 11px 13px;
     }
-    .stage { font-weight: 800; font-size: 13px; color: var(--gold); }
-    .bal { text-align: right; background: rgba(0,0,0,0.35); padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(251,191,36,0.3); }
-    .bal small { display: block; font-size: 10px; color: var(--muted); }
-    .bal strong { font-size: 13px; }
+    .stage { font-weight: 900; font-size: 14px; color: var(--gold); letter-spacing: .2px; }
+    .bal {
+      text-align: right; background: rgba(7,9,19,0.55); padding: 6px 11px;
+      border-radius: 12px; border: 1px solid rgba(251,191,36,0.35);
+    }
+    .bal small { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .bal strong { font-size: 13px; color: #fef08a; }
+
     .timer {
       margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font-size: 12px; color: var(--muted);
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 9px 13px; font-size: 12px; color: var(--muted);
     }
-    .tpill { background: rgba(34,211,238,0.16); color: var(--cyan); padding: 3px 9px; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tpill {
+      background: rgba(56,189,248,0.15); color: var(--cyan); border: 1px solid rgba(56,189,248,0.35);
+      padding: 3px 10px; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+
     .card {
-      margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 15px;
+      margin-top: 12px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 16px; box-shadow: 0 14px 32px rgba(0,0,0,0.32);
     }
+    .card.gold-edge { border-color: var(--line-gold); }
     .title { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
-    .muted { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+    .muted { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+
     .row {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 11px; margin-bottom: 10px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 13px;
+      padding: 11px 12px; margin-bottom: 9px;
+    }
+    .pill {
+      padding: 8px 13px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #0f172a; font-weight: 800; font-size: 12px; text-decoration: none; cursor: pointer; white-space: nowrap;
     }
     .btn {
-      width: 100%; border: none; border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 14px; cursor: pointer;
+      width: 100%; border: none; border-radius: 13px; padding: 13px 15px;
+      font-weight: 800; font-size: 14px; cursor: pointer; transition: transform .12s ease, opacity .15s ease;
     }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #111; margin-top: 10px; }
-    .btn-violet { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; }
-    .pill {
-      padding: 8px 12px; border-radius: 10px; border: none; background: var(--gold); color: #111;
-      font-weight: 800; font-size: 12px; text-decoration: none; cursor: pointer; white-space: nowrap;
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #0f172a; margin-top: 12px; }
+    .btn-violet { background: linear-gradient(135deg, var(--violet), var(--indigo)); color: #fff; }
+
+    .qhead { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .qbadge {
+      padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 11px;
+      background: rgba(139,92,246,0.22); color: #ddd6fe; border: 1px solid rgba(139,92,246,0.4);
     }
-    .qhead { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .qtext { font-size: 17px; font-weight: 800; margin: 0 0 12px; line-height: 1.4; }
-    .opts { display: grid; gap: 8px; }
+    .qtext { font-size: 18px; font-weight: 800; margin: 0 0 14px; line-height: 1.42; }
+    .opts { display: grid; gap: 9px; }
     .opt {
-      width: 100%; text-align: left; padding: 12px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--card2); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer;
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 13px;
+      border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+      font-weight: 700; font-size: 14px; cursor: pointer; transition: border-color .15s ease, background .15s ease;
     }
     .opt.sel { border-color: var(--gold); background: rgba(251,191,36,0.16); }
-    .opt.ok { border-color: var(--ok); background: rgba(34,197,94,0.2); }
-    .opt.err { border-color: var(--err); background: rgba(239,68,68,0.2); }
-    .msg { margin-top: 9px; font-size: 12px; min-height: 16px; }
+    .opt.ok { border-color: var(--ok); background: rgba(34,197,94,0.22); color: #dcfce7; }
+    .opt.err { border-color: var(--err); background: rgba(239,68,68,0.22); color: #fee2e2; }
+
+    .msg { margin-top: 10px; font-size: 12px; font-weight: 700; min-height: 18px; }
     .okc { color: #86efac; }
     .errc { color: #fca5a5; }
+
     .inp {
-      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 8px;
+      width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 9px;
     }
-    .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
-    .chip {
-      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--line);
-      background: var(--card2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
+    .chips, .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .chip, .lang {
+      padding: 9px 6px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
     }
-    .chip.active { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.15); }
-    .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
-    .lang { padding: 9px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; }
-    .lang.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.15); }
-    .tag-wait { padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(251,191,36,0.18); color: var(--gold); }
+    .chip.active { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.16); }
+    .lang.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.16); }
+    .tag-wait {
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(251,191,36,0.18); color: var(--gold); white-space: nowrap;
+    }
     .hidden { display: none !important; }
+
     .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 68px;
-      background: rgba(10, 13, 24, 0.97); border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+      position: fixed; left: 0; right: 0; bottom: 0; height: 70px;
+      background: rgba(9, 12, 24, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
     }
-    .nbtn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .nbtn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
     .nbtn.active { color: var(--gold); }
   </style>
 </head>
@@ -128,9 +168,9 @@
         </div>
       </div>
       <div class="tbtns">
-        <button class="ibtn" type="button" onclick="switchTab('referal')">👥</button>
-        <button class="ibtn" type="button" onclick="switchTab('hamyon')">👛</button>
-        <button class="ibtn" type="button" onclick="toggleSettings()">⚙️</button>
+        <button class="ibtn" type="button" onclick="switchTab('referal')" title="Referal">👥</button>
+        <button class="ibtn" type="button" onclick="switchTab('hamyon')" title="Hamyon">👛</button>
+        <button class="ibtn" type="button" onclick="toggleSettings()" title="Sozlamalar">⚙️</button>
       </div>
     </div>
 
@@ -143,7 +183,7 @@
       </div>
       <div class="row">
         <div><strong id="tChannel">Rasmiy kanal</strong><div class="usub">@topqir_quiz</div></div>
-        <a class="pill" href="https://t.me/topqir_quiz" target="_blank" rel="noopener">Kanal</a>
+        <a class="pill" href="https://t.me/topqir_quiz" target="_blank" rel="noopener" id="tChBtn">Kanal</a>
       </div>
     </div>
 
@@ -159,7 +199,7 @@
 
     <!-- SAVOLLAR -->
     <div id="view-savollar">
-      <div class="card" id="gateCard">
+      <div class="card gold-edge" id="gateCard">
         <div class="title" id="tGate">Avval kanalga obuna bo‘ling</div>
         <p class="muted" id="tGateDesc">@topqir_quiz kanaliga obuna bo‘ling va tasdiqlang.</p>
         <div class="row">
@@ -171,7 +211,7 @@
       </div>
 
       <div class="card hidden" id="quizCard">
-        <div class="qhead"><span id="qNum">Savol 1 / 20</span><span id="qDiff">Oson</span></div>
+        <div class="qhead"><span id="qNum">Savol 1 / 20</span><span class="qbadge" id="qDiff">Oson</span></div>
         <h2 class="qtext" id="qText"></h2>
         <div class="opts" id="opts"></div>
         <button class="btn btn-gold" type="button" id="ansBtn" onclick="submitAns()" disabled>Javobni tasdiqlash</button>
@@ -184,7 +224,7 @@
       <div class="title" id="tSubTab">Majburiy obuna</div>
       <div class="row">
         <div><strong>@topqir_quiz</strong><div class="usub" id="subStatus">Tekshirilmagan</div></div>
-        <a class="pill" href="https://t.me/topqir_quiz" target="_blank" rel="noopener">Kanal</a>
+        <a class="pill" href="https://t.me/topqir_quiz" target="_blank" rel="noopener" id="tSubTabLink">Kanal</a>
       </div>
       <button class="btn btn-gold" type="button" onclick="confirmSub('subMsg')" id="tCheckBtn">Obunani tekshirish</button>
       <div class="msg okc" id="subMsg"></div>
@@ -192,7 +232,7 @@
 
     <!-- REFERAL -->
     <div class="hidden" id="view-referal">
-      <div class="card">
+      <div class="card gold-edge">
         <div class="title" id="tRef">Referal (+5 000 so‘m)</div>
         <input class="inp" id="refLink" readonly value="https://t.me/QuizvantaBot?startapp=ref_rabbimovv_z" />
         <button class="btn btn-violet" type="button" onclick="addDemoRef()" id="tAddRef">+1 do‘st qo‘shish (sinov)</button>
@@ -206,7 +246,7 @@
 
     <!-- HAMYON -->
     <div class="hidden" id="view-hamyon">
-      <div class="card">
+      <div class="card gold-edge">
         <div class="title" id="tWallet">Hamyon</div>
         <p class="muted" id="tRules">Minimal yechish: 200 000 so‘m va kamida 10 ta do‘st.</p>
         <div class="chips" id="chips">
@@ -236,40 +276,125 @@
 
   <script>
     const QS = [
-      { r: 500, d: "Oson", q: "Bir sutkada nechta soat bor?", o: ["12", "24", "36", "48"], a: 1 },
-      { r: 1000, d: "Oson", q: "Suvning kimyoviy formulasi qaysi?", o: ["CO2", "H2O", "O2", "NaCl"], a: 1 },
-      { r: 1500, d: "Oson", q: "Yerning tabiiy yo‘ldoshi qaysi?", o: ["Mars", "Oy", "Venera", "Yupiter"], a: 1 },
-      { r: 2000, d: "Oson", q: "Uchburchakning nechta burchagi bor?", o: ["2", "3", "4", "5"], a: 1 },
-      { r: 2500, d: "Oson", q: "Quyoshga eng yaqin sayyora qaysi?", o: ["Merkuriy", "Neptun", "Saturn", "Uran"], a: 0 },
-      { r: 3000, d: "O‘rta", q: "1 kilogrammda necha gramm bor?", o: ["100", "500", "1000", "10000"], a: 2 },
-      { r: 3500, d: "O‘rta", q: "Haroratni o‘lchaydigan asbob?", o: ["Kompas", "Termometr", "Barometr", "Soat"], a: 1 },
-      { r: 4000, d: "O‘rta", q: "Eng katta okean qaysi?", o: ["Atlantika", "Hind", "Tinch", "Shimoliy"], a: 2 },
-      { r: 4500, d: "O‘rta", q: "15 × 4 nechaga teng?", o: ["45", "50", "60", "75"], a: 2 },
-      { r: 5000, d: "O‘rta", q: "Yorug‘lik tezligi taxminan qancha?", o: ["300 000 km/s", "30 000 km/s", "3 000 km/s", "100 km/s"], a: 0 },
-      { r: 5500, d: "O‘rta+", q: "HTML nima uchun ishlatiladi?", o: ["Veb tuzilmasi", "Kabel", "Batareya", "Printer"], a: 0 },
-      { r: 6000, d: "O‘rta+", q: "Inson tanasidagi eng katta organ?", o: ["Jigar", "Teri", "Yurak", "O‘pka"], a: 1 },
-      { r: 6500, d: "Qiyin", q: "Kvadrat perimetri 36 sm bo‘lsa, tomoni?", o: ["6 sm", "9 sm", "12 sm", "18 sm"], a: 1 },
-      { r: 7000, d: "Qiyin", q: "Halqalari bilan mashhur sayyora?", o: ["Mars", "Saturn", "Merkuriy", "Venera"], a: 1 },
-      { r: 7500, d: "Qiyin", q: "1 bayt necha bit?", o: ["4", "8", "16", "32"], a: 1 },
-      { r: 8000, d: "Qiyin", q: "Geografik qit’alar soni nechta?", o: ["5", "6", "7", "8"], a: 2 },
-      { r: 8500, d: "Murakkab", q: "Oltin kimyoviy belgisi?", o: ["Ag", "Au", "Fe", "Cu"], a: 1 },
-      { r: 9000, d: "Murakkab", q: "2^6 nechaga teng?", o: ["32", "48", "64", "128"], a: 2 },
-      { r: 9500, d: "Murakkab", q: "Fotosintezda o‘simlik yutadigan gaz?", o: ["Kislorod", "CO2", "Azot", "Vodorod"], a: 1 },
-      { r: 10000, d: "Final", q: "Ekvator Yerni nimaga ajratadi?", o: ["Shimol/Janub", "Sharq/G‘arb", "Ich/Tash", "Kun/Tun"], a: 0 }
+      { r: 500, d: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
+        q: { uz: "Bir sutkada nechta soat bor?", en: "How many hours are in a single day?", ru: "Сколько часов в одних сутках?" },
+        o: { uz: ["12", "24", "36", "48"], en: ["12", "24", "36", "48"], ru: ["12", "24", "36", "48"] }, a: 1 },
+      { r: 1000, d: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
+        q: { uz: "Suvning kimyoviy formulasi qaysi?", en: "What is the chemical formula of water?", ru: "Какая химическая формула у воды?" },
+        o: { uz: ["CO2", "H2O", "O2", "NaCl"], en: ["CO2", "H2O", "O2", "NaCl"], ru: ["CO2", "H2O", "O2", "NaCl"] }, a: 1 },
+      { r: 1500, d: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
+        q: { uz: "Yerning tabiiy yo‘ldoshi qaysi?", en: "What is Earth's natural satellite?", ru: "Какой естественный спутник у Земли?" },
+        o: { uz: ["Mars", "Oy", "Venera", "Yupiter"], en: ["Mars", "Moon", "Venus", "Jupiter"], ru: ["Марс", "Луна", "Венера", "Юпитер"] }, a: 1 },
+      { r: 2000, d: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
+        q: { uz: "Uchburchakning nechta burchagi bor?", en: "How many angles does a triangle have?", ru: "Сколько углов у треугольника?" },
+        o: { uz: ["2", "3", "4", "5"], en: ["2", "3", "4", "5"], ru: ["2", "3", "4", "5"] }, a: 1 },
+      { r: 2500, d: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
+        q: { uz: "Quyoshga eng yaqin sayyora qaysi?", en: "Which planet is closest to the Sun?", ru: "Какая планета ближе всего к Солнцу?" },
+        o: { uz: ["Merkuriy", "Neptun", "Saturn", "Uran"], en: ["Mercury", "Neptune", "Saturn", "Uranus"], ru: ["Меркурий", "Нептун", "Сатурн", "Уран"] }, a: 0 },
+      { r: 3000, d: { uz: "O‘rta", en: "Medium", ru: "Средний" },
+        q: { uz: "1 kilogrammda necha gramm bor?", en: "How many grams are in 1 kilogram?", ru: "Сколько граммов в 1 килограмме?" },
+        o: { uz: ["100", "500", "1000", "10000"], en: ["100", "500", "1000", "10000"], ru: ["100", "500", "1000", "10000"] }, a: 2 },
+      { r: 3500, d: { uz: "O‘rta", en: "Medium", ru: "Средний" },
+        q: { uz: "Haroratni o‘lchaydigan asbob?", en: "Which instrument measures temperature?", ru: "Какой прибор измеряет температуру?" },
+        o: { uz: ["Kompas", "Termometr", "Barometr", "Soat"], en: ["Compass", "Thermometer", "Barometer", "Clock"], ru: ["Компас", "Термометр", "Барометр", "Часы"] }, a: 1 },
+      { r: 4000, d: { uz: "O‘rta", en: "Medium", ru: "Средний" },
+        q: { uz: "Eng katta okean qaysi?", en: "Which is the largest ocean?", ru: "Какой океан самый большой?" },
+        o: { uz: ["Atlantika", "Hind", "Tinch", "Shimoliy"], en: ["Atlantic", "Indian", "Pacific", "Arctic"], ru: ["Атлантический", "Индийский", "Тихий", "Северный"] }, a: 2 },
+      { r: 4500, d: { uz: "O‘rta", en: "Medium", ru: "Средний" },
+        q: { uz: "15 × 4 nechaga teng?", en: "What is 15 × 4?", ru: "Чему равно 15 × 4?" },
+        o: { uz: ["45", "50", "60", "75"], en: ["45", "50", "60", "75"], ru: ["45", "50", "60", "75"] }, a: 2 },
+      { r: 5000, d: { uz: "O‘rta", en: "Medium", ru: "Средний" },
+        q: { uz: "Yorug‘lik tezligi taxminan qancha?", en: "Approx. speed of light in vacuum?", ru: "Примерная скорость света в вакууме?" },
+        o: { uz: ["300 000 km/s", "30 000 km/s", "3 000 km/s", "100 km/s"], en: ["300,000 km/s", "30,000 km/s", "3,000 km/s", "100 km/s"], ru: ["300 000 км/с", "30 000 км/с", "3 000 км/с", "100 км/с"] }, a: 0 },
+      { r: 5500, d: { uz: "O‘rta+", en: "Medium+", ru: "Выше среднего" },
+        q: { uz: "HTML nima uchun ishlatiladi?", en: "What is HTML used for?", ru: "Для чего используется HTML?" },
+        o: { uz: ["Veb tuzilmasi", "Kabel", "Batareya", "Printer"], en: ["Web structure", "Cable", "Battery", "Printer"], ru: ["Структура веб", "Кабель", "Батарея", "Принтер"] }, a: 0 },
+      { r: 6000, d: { uz: "O‘rta+", en: "Medium+", ru: "Выше среднего" },
+        q: { uz: "Inson tanasidagi eng katta organ?", en: "Largest organ of the human body?", ru: "Крупнейший орган тела человека?" },
+        o: { uz: ["Jigar", "Teri", "Yurak", "O‘pka"], en: ["Liver", "Skin", "Heart", "Lungs"], ru: ["Печень", "Кожа", "Сердце", "Лёгкие"] }, a: 1 },
+      { r: 6500, d: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
+        q: { uz: "Kvadrat perimetri 36 sm bo‘lsa, tomoni?", en: "Side of a square with perimeter 36 cm?", ru: "Сторона квадрата с периметром 36 см?" },
+        o: { uz: ["6 sm", "9 sm", "12 sm", "18 sm"], en: ["6 cm", "9 cm", "12 cm", "18 cm"], ru: ["6 см", "9 см", "12 см", "18 см"] }, a: 1 },
+      { r: 7000, d: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
+        q: { uz: "Halqalari bilan mashhur sayyora?", en: "Planet famous for its rings?", ru: "Планета, известная кольцами?" },
+        o: { uz: ["Mars", "Saturn", "Merkuriy", "Venera"], en: ["Mars", "Saturn", "Mercury", "Venus"], ru: ["Марс", "Сатурн", "Меркурий", "Венера"] }, a: 1 },
+      { r: 7500, d: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
+        q: { uz: "1 bayt necha bit?", en: "How many bits in 1 byte?", ru: "Сколько бит в 1 байте?" },
+        o: { uz: ["4", "8", "16", "32"], en: ["4", "8", "16", "32"], ru: ["4", "8", "16", "32"] }, a: 1 },
+      { r: 8000, d: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
+        q: { uz: "Geografik qit’alar soni nechta?", en: "How many continents are there?", ru: "Сколько материков на Земле?" },
+        o: { uz: ["5", "6", "7", "8"], en: ["5", "6", "7", "8"], ru: ["5", "6", "7", "8"] }, a: 2 },
+      { r: 8500, d: { uz: "Murakkab", en: "Expert", ru: "Эксперт" },
+        q: { uz: "Oltin kimyoviy belgisi?", en: "Chemical symbol for gold?", ru: "Химический символ золота?" },
+        o: { uz: ["Ag", "Au", "Fe", "Cu"], en: ["Ag", "Au", "Fe", "Cu"], ru: ["Ag", "Au", "Fe", "Cu"] }, a: 1 },
+      { r: 9000, d: { uz: "Murakkab", en: "Expert", ru: "Эксперт" },
+        q: { uz: "2^6 nechaga teng?", en: "What is 2^6?", ru: "Чему равно 2^6?" },
+        o: { uz: ["32", "48", "64", "128"], en: ["32", "48", "64", "128"], ru: ["32", "48", "64", "128"] }, a: 2 },
+      { r: 9500, d: { uz: "Murakkab", en: "Expert", ru: "Эксперт" },
+        q: { uz: "Fotosintezda o‘simlik yutadigan gaz?", en: "Gas absorbed in photosynthesis?", ru: "Газ, поглощаемый при фотосинтезе?" },
+        o: { uz: ["Kislorod", "CO2", "Azot", "Vodorod"], en: ["Oxygen", "CO2", "Nitrogen", "Hydrogen"], ru: ["Кислород", "CO2", "Азот", "Водород"] }, a: 1 },
+      { r: 10000, d: { uz: "Final", en: "Final", ru: "Финал" },
+        q: { uz: "Ekvator Yerni nimaga ajratadi?", en: "Into what does the Equator divide Earth?", ru: "На что экватор делит Землю?" },
+        o: { uz: ["Shimol/Janub", "Sharq/G‘arb", "Ich/Tash", "Kun/Tun"], en: ["North/South", "East/West", "In/Out", "Day/Night"], ru: ["Север/Юг", "Восток/Запад", "Внутри/Снаружи", "День/Ночь"] }, a: 0 }
     ];
 
     const LANGS = {
-      uz: { bal: "Balans", timer: "Kunlik savollar yangilanish vaqti:", n1: "Savollar", n2: "Obuna", n3: "Referal", n4: "Hamyon", wait: "Kutilmoqda" },
-      en: { bal: "Balance", timer: "Daily reset in:", n1: "Quiz", n2: "Channel", n3: "Referral", n4: "Wallet", wait: "Pending" },
-      ru: { bal: "Баланс", timer: "Обновление через:", n1: "Вопросы", n2: "Канал", n3: "Рефералы", n4: "Кошелёк", wait: "Ожидает" }
+      uz: {
+        sub: "Topqir Quiz • 20 bosqich", bal: "Balans", cur: "so‘m",
+        timer: "Kunlik savollar yangilanish vaqti:",
+        n1: "Savollar", n2: "Obuna", n3: "Referal", n4: "Hamyon",
+        settings: "Sozlamalar", channel: "Rasmiy kanal", chBtn: "Kanal",
+        gate: "Avval kanalga obuna bo‘ling", gateDesc: "@topqir_quiz kanaliga obuna bo‘ling va tasdiqlang.",
+        gateSub: "Rasmiy kanal", subBtn: "Obuna bo‘lish", confirmBtn: "Obunani tasdiqlash",
+        qWord: "Savol", ansBtn: "Javobni tasdiqlash",
+        subTab: "Majburiy obuna", checkBtn: "Obunani tekshirish",
+        active: "Faol ✓", unchecked: "Tekshirilmagan",
+        ref: "Referal (+5 000 so‘m)", addRef: "+1 do‘st qo‘shish (sinov)", refList: "Taklif qilinganlar",
+        wallet: "Hamyon", rules: "Minimal yechish: 200 000 so‘m va kamida 10 ta do‘st.",
+        accPh: "Karta yoki hamyon raqami", withdraw: "Ariza yuborish", hist: "Arizalar tarixi", wait: "Kutilmoqda",
+        wrongNext: "Xato javob — keyingi savolga o‘tilmoqda..."
+      },
+      en: {
+        sub: "Topqir Quiz • 20 stages", bal: "Balance", cur: "so‘m",
+        timer: "Daily reset in:",
+        n1: "Quiz", n2: "Channel", n3: "Referral", n4: "Wallet",
+        settings: "Settings", channel: "Official channel", chBtn: "Channel",
+        gate: "Subscribe to the channel first", gateDesc: "Subscribe to @topqir_quiz and confirm.",
+        gateSub: "Official channel", subBtn: "Subscribe", confirmBtn: "Confirm subscription",
+        qWord: "Question", ansBtn: "Submit answer",
+        subTab: "Mandatory subscription", checkBtn: "Check subscription",
+        active: "Active ✓", unchecked: "Not checked",
+        ref: "Referral (+5 000 so‘m)", addRef: "+1 friend joined (test)", refList: "Invited friends",
+        wallet: "Wallet", rules: "Minimum payout: 200 000 so‘m and at least 10 friends.",
+        accPh: "Card or wallet number", withdraw: "Submit request", hist: "Withdrawal history", wait: "Pending",
+        wrongNext: "Wrong answer — moving to next question..."
+      },
+      ru: {
+        sub: "Topqir Quiz • 20 этапов", bal: "Баланс", cur: "сум",
+        timer: "Обновление через:",
+        n1: "Вопросы", n2: "Канал", n3: "Рефералы", n4: "Кошелёк",
+        settings: "Настройки", channel: "Официальный канал", chBtn: "Канал",
+        gate: "Сначала подпишитесь на канал", gateDesc: "Подпишитесь на @topqir_quiz и подтвердите.",
+        gateSub: "Официальный канал", subBtn: "Подписаться", confirmBtn: "Подтвердить подписку",
+        qWord: "Вопрос", ansBtn: "Подтвердить ответ",
+        subTab: "Обязательная подписка", checkBtn: "Проверить подписку",
+        active: "Активно ✓", unchecked: "Не проверено",
+        ref: "Рефералы (+5 000 сум)", addRef: "+1 друг (тест)", refList: "Приглашённые",
+        wallet: "Кошелёк", rules: "Минимум: 200 000 сум и не менее 10 друзей.",
+        accPh: "Номер карты или кошелька", withdraw: "Отправить заявку", hist: "История заявок", wait: "Ожидает",
+        wrongNext: "Неверно — переход к следующему вопросу..."
+      }
     };
 
     let st = { lang: "uz", sub: false, bal: 0, qi: 0, method: "Uzcard", refs: [], hist: [] };
-    try { const s = JSON.parse(localStorage.getItem("tq_v3") || "null"); if (s) st = Object.assign(st, s); } catch (e) {}
-    let sel = null;
+    try { const s = JSON.parse(localStorage.getItem("tq_v4") || "null"); if (s) st = Object.assign(st, s); } catch (e) {}
+    let sel = null, locked = false, nextTimer = null;
 
-    function save() { try { localStorage.setItem("tq_v3", JSON.stringify(st)); } catch (e) {} }
-    function fmt(n) { return Number(n || 0).toLocaleString("en-US").replace(/,/g, " ") + " so‘m"; }
+    function save() { try { localStorage.setItem("tq_v4", JSON.stringify(st)); } catch (e) {} }
+    function fmt(n) {
+      const t = LANGS[st.lang] || LANGS.uz;
+      return Number(n || 0).toLocaleString("en-US").replace(/,/g, " ") + " " + t.cur;
+    }
 
     function switchTab(t) {
       ["savollar", "obuna", "referal", "hamyon"].forEach(k => {
@@ -285,13 +410,36 @@
     function setLang(l) {
       st.lang = l; save();
       const t = LANGS[l] || LANGS.uz;
+      document.getElementById("uSub").textContent = t.sub;
       document.getElementById("tBal").textContent = t.bal;
       document.getElementById("tTimer").textContent = t.timer;
       document.getElementById("n1").textContent = t.n1;
       document.getElementById("n2").textContent = t.n2;
       document.getElementById("n3").textContent = t.n3;
       document.getElementById("n4").textContent = t.n4;
+      document.getElementById("tSettings").textContent = t.settings;
+      document.getElementById("tChannel").textContent = t.channel;
+      document.getElementById("tChBtn").textContent = t.chBtn;
+      document.getElementById("tGate").textContent = t.gate;
+      document.getElementById("tGateDesc").textContent = t.gateDesc;
+      document.getElementById("tGateSub").textContent = t.gateSub;
+      document.getElementById("tSubBtn").textContent = t.subBtn;
+      document.getElementById("tConfirmBtn").textContent = t.confirmBtn;
+      document.getElementById("ansBtn").textContent = t.ansBtn;
+      document.getElementById("tSubTab").textContent = t.subTab;
+      document.getElementById("tCheckBtn").textContent = t.checkBtn;
+      document.getElementById("tRef").textContent = t.ref;
+      document.getElementById("tAddRef").textContent = t.addRef;
+      document.getElementById("tRefList").textContent = t.refList;
+      document.getElementById("tWallet").textContent = t.wallet;
+      document.getElementById("tRules").textContent = t.rules;
+      document.getElementById("accInp").placeholder = t.accPh;
+      document.getElementById("tWithdraw").textContent = t.withdraw;
+      document.getElementById("tHist").textContent = t.hist;
       document.querySelectorAll(".lang").forEach(b => b.classList.toggle("active", b.dataset.l === l));
+      renderGate();
+      renderQ();
+      renderRefs();
       renderHist();
     }
 
@@ -299,32 +447,42 @@
       st.sub = true; save();
       document.getElementById(elId).textContent = "@topqir_quiz ✓";
       renderGate();
+      switchTab("savollar");
     }
 
     function renderGate() {
+      const t = LANGS[st.lang] || LANGS.uz;
       document.getElementById("gateCard").classList.toggle("hidden", st.sub);
       document.getElementById("quizCard").classList.toggle("hidden", !st.sub);
-      document.getElementById("subStatus").textContent = st.sub ? "Faol ✓" : "Tekshirilmagan";
+      document.getElementById("subStatus").textContent = st.sub ? t.active : t.unchecked;
     }
 
     function renderQ() {
-      const q = QS[st.qi % QS.length];
+      clearTimeout(nextTimer);
+      locked = false;
       sel = null;
-      document.getElementById("stageLabel").textContent = (st.qi + 1) + "-savol • " + fmt(q.r);
+      const t = LANGS[st.lang] || LANGS.uz;
+      const q = QS[st.qi % QS.length];
+      const num = (st.qi % QS.length) + 1;
+
+      document.getElementById("stageLabel").textContent = num + "-" + t.qWord.toLowerCase() + " • " + fmt(q.r);
       document.getElementById("balVal").textContent = fmt(st.bal);
-      document.getElementById("qNum").textContent = "Savol " + (st.qi + 1) + " / 20";
-      document.getElementById("qDiff").textContent = q.d;
-      document.getElementById("qText").textContent = q.q;
+      document.getElementById("qNum").textContent = t.qWord + " " + num + " / 20";
+      document.getElementById("qDiff").textContent = q.d[st.lang] || q.d.uz;
+      document.getElementById("qText").textContent = q.q[st.lang] || q.q.uz;
       document.getElementById("ansBtn").disabled = true;
       document.getElementById("qMsg").textContent = "";
+
       const box = document.getElementById("opts");
       box.innerHTML = "";
       const L = ["A", "B", "C", "D"];
-      q.o.forEach((txt, i) => {
+      const opts = q.o[st.lang] || q.o.uz;
+      opts.forEach((txt, i) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "opt";
         b.textContent = L[i] + ") " + txt;
         b.onclick = () => {
+          if (locked) return;
           sel = i;
           box.querySelectorAll(".opt").forEach((x, k) => x.classList.toggle("sel", k === i));
           document.getElementById("ansBtn").disabled = false;
@@ -334,22 +492,34 @@
     }
 
     function submitAns() {
-      if (sel === null) return;
+      if (sel === null || locked) return;
+      locked = true;
+      const t = LANGS[st.lang] || LANGS.uz;
       const q = QS[st.qi % QS.length];
       const opts = document.querySelectorAll("#opts .opt");
       const msg = document.getElementById("qMsg");
+      opts.forEach(o => (o.disabled = true));
+      document.getElementById("ansBtn").disabled = true;
+
       if (sel === q.a) {
         opts[sel].classList.add("ok");
         st.bal += q.r;
-        st.qi = (st.qi + 1) % QS.length;
-        msg.className = "msg okc"; msg.textContent = "+" + fmt(q.r);
+        msg.className = "msg okc";
+        msg.textContent = "+" + fmt(q.r);
       } else {
-        opts[sel].classList.add("err"); opts[q.a].classList.add("ok");
-        msg.className = "msg errc"; msg.textContent = "✗";
+        opts[sel].classList.add("err");
+        opts[q.a].classList.add("ok");
+        msg.className = "msg errc";
+        msg.textContent = t.wrongNext;
       }
+
+      st.qi = (st.qi + 1) % QS.length;
       save();
       document.getElementById("balVal").textContent = fmt(st.bal);
-      setTimeout(renderQ, 500);
+
+      nextTimer = setTimeout(() => {
+        renderQ();
+      }, 1100);
     }
 
     function addDemoRef() {
@@ -380,7 +550,7 @@
       if (acc.length < 6) { msg.className = "msg errc"; msg.textContent = "8600 •••• •••• ••••"; return; }
       if (st.bal < 200000 || st.refs.length < 10) {
         msg.className = "msg errc";
-        msg.textContent = fmt(st.bal) + " / 200 000 so‘m • " + st.refs.length + "/10";
+        msg.textContent = fmt(st.bal) + " / 200 000 • " + st.refs.length + "/10";
         return;
       }
       const d = new Date();
@@ -389,7 +559,7 @@
       st.bal = 0; save();
       document.getElementById("accInp").value = "";
       document.getElementById("balVal").textContent = fmt(0);
-      msg.className = "msg okc"; msg.textContent = "Kutilmoqda ✓";
+      msg.className = "msg okc"; msg.textContent = "✓";
       renderHist();
     }
 
@@ -408,10 +578,6 @@
     }
 
     setLang(st.lang);
-    renderGate();
-    renderQ();
-    renderRefs();
-    renderHist();
     tick();
     setInterval(tick, 1000);
   </script>
