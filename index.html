@@ -4,1315 +4,416 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Topqir Quiz</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-main: #090b12;
-      --bg-card: #121624;
-      --bg-card-2: #181d30;
-      --bg-soft: #1d233a;
-      --border: rgba(148, 163, 255, 0.16);
-      --border-strong: rgba(251, 191, 36, 0.45);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-gold: #fbbf24;
-      --accent-gold-2: #f59e0b;
-      --accent-violet: #8b5cf6;
-      --accent-cyan: #22d3ee;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --nav-height: 68px;
-      --radius-lg: 18px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      --bg: #090c16;
+      --card: #12182b;
+      --card2: #19213a;
+      --line: rgba(148, 163, 255, 0.2);
+      --gold: #fbbf24;
+      --gold2: #f59e0b;
+      --violet: #7c3aed;
+      --cyan: #22d3ee;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(139, 92, 246, 0.22), transparent 42%),
-        radial-gradient(circle at 90% 8%, rgba(251, 191, 36, 0.16), transparent 38%),
-        var(--bg-main);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.26), transparent 45%), var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
+      padding: 12px 12px 86px;
     }
-
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 12px 14px calc(var(--nav-height) + 22px);
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px;
     }
-
-    /* Top Profile & Quick Actions */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(18, 22, 36, 0.92);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 10px 12px;
-      backdrop-filter: blur(10px);
+    .user { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .badges { display: flex; flex-shrink: 0; }
+    .badge {
+      width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; font-size: 12px; border: 2px solid var(--card);
     }
-
-    .user-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+    .b1 { background: #6d28d9; color: #fff; }
+    .b2 { background: #f59e0b; color: #111; margin-left: -9px; }
+    .uname { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .usub { font-size: 11px; color: var(--muted); }
+    .tbtns { display: flex; gap: 6px; }
+    .ibtn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--card2); color: var(--text); font-size: 15px; cursor: pointer;
     }
-
-    .avatar-pair {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
+    .strip {
+      margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.2), rgba(251, 191, 36, 0.16));
+      border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
     }
-
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 13px;
-      border: 2px solid var(--bg-card);
+    .stage { font-weight: 800; font-size: 13px; color: var(--gold); }
+    .bal { text-align: right; background: rgba(0,0,0,0.35); padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(251,191,36,0.3); }
+    .bal small { display: block; font-size: 10px; color: var(--muted); }
+    .bal strong { font-size: 13px; }
+    .timer {
+      margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font-size: 12px; color: var(--muted);
     }
-
-    .avatar.a1 {
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
-      color: #fff;
-      z-index: 2;
-    }
-
-    .avatar.a2 {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #111827;
-      margin-left: -10px;
-      z-index: 1;
-    }
-
-    .user-meta {
-      min-width: 0;
-    }
-
-    .user-handle {
-      font-weight: 700;
-      font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .user-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-card-2);
-      color: var(--text-main);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 15px;
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Stage & Balance Strip */
-    .stage-strip {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: linear-gradient(90deg, rgba(139, 92, 246, 0.16), rgba(251, 191, 36, 0.14));
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-    }
-
-    .stage-left {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-gold);
-    }
-
-    .balance-right {
-      text-align: right;
-      background: rgba(9, 11, 18, 0.65);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      border-radius: var(--radius-sm);
-      padding: 5px 10px;
-    }
-
-    .balance-label {
-      font-size: 10px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .balance-val {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    /* Reset / Daily Timer Banner */
-    .timer-banner {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .timer-pill {
-      background: rgba(34, 211, 238, 0.14);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    /* Main Question Card */
+    .tpill { background: rgba(34,211,238,0.16); color: var(--cyan); padding: 3px 9px; border-radius: 999px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .card {
-      margin-top: 12px;
-      background: linear-gradient(180deg, rgba(24, 29, 48, 0.96), rgba(14, 18, 30, 0.98));
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 15px;
     }
-
-    .card.highlight {
-      border-color: var(--border-strong);
+    .title { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+    .muted { font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 11px; margin-bottom: 10px;
     }
-
-    .q-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .difficulty-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(139, 92, 246, 0.2);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.35);
-    }
-
-    .question-text {
-      font-size: 17px;
-      line-height: 1.45;
-      font-weight: 700;
-      margin: 0 0 14px;
-    }
-
-    .options {
-      display: grid;
-      gap: 9px;
-    }
-
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 13px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--text-main);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .option-btn:active {
-      transform: scale(0.99);
-    }
-
-    .option-btn.selected {
-      border-color: var(--accent-gold);
-      background: rgba(251, 191, 36, 0.14);
-    }
-
-    .option-btn.correct {
-      border-color: var(--success);
-      background: rgba(34, 197, 94, 0.18);
-    }
-
-    .option-btn.wrong {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.18);
-    }
-
-    .opt-key {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      background: rgba(255, 255, 255, 0.06);
-      font-size: 12px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
     .btn {
-      width: 100%;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 13px 16px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      width: 100%; border: none; border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-
-    .btn:active {
-      transform: scale(0.98);
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #111; margin-top: 10px; }
+    .btn-violet { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; }
+    .pill {
+      padding: 8px 12px; border-radius: 10px; border: none; background: var(--gold); color: #111;
+      font-weight: 800; font-size: 12px; text-decoration: none; cursor: pointer; white-space: nowrap;
     }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .qhead { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .qtext { font-size: 17px; font-weight: 800; margin: 0 0 12px; line-height: 1.4; }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      width: 100%; text-align: left; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--card2); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer;
     }
-
-    .btn-gold {
-      margin-top: 12px;
-      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-2));
-      color: #111827;
+    .opt.sel { border-color: var(--gold); background: rgba(251,191,36,0.16); }
+    .opt.ok { border-color: var(--ok); background: rgba(34,197,94,0.2); }
+    .opt.err { border-color: var(--err); background: rgba(239,68,68,0.2); }
+    .msg { margin-top: 9px; font-size: 12px; min-height: 16px; }
+    .okc { color: #86efac; }
+    .errc { color: #fca5a5; }
+    .inp {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 8px;
     }
-
-    .btn-violet {
-      background: linear-gradient(135deg, #8b5cf6, #6366f1);
-      color: #fff;
+    .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .chip {
+      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--card2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
     }
-
-    .btn-ghost {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border: 1px solid var(--border);
+    .chip.active { border-color: var(--gold); color: var(--gold); background: rgba(251,191,36,0.15); }
+    .langs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .lang { padding: 9px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; }
+    .lang.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.15); }
+    .tag-wait { padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(251,191,36,0.18); color: var(--gold); }
+    .hidden { display: none !important; }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 68px;
+      background: rgba(10, 13, 24, 0.97); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
     }
-
-    .status-note {
-      margin-top: 10px;
-      font-size: 12px;
-      line-height: 1.45;
-      min-height: 18px;
-    }
-
-    .status-note.ok { color: #86efac; }
-    .status-note.err { color: #fca5a5; }
-    .status-note.info { color: var(--text-muted); }
-
-    /* Sections & Lists */
-    .section-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0 0 10px;
-    }
-
-    .sub-muted {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-      margin: 0 0 12px;
-    }
-
-    .channel-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
-    }
-
-    .pill-btn {
-      padding: 8px 12px;
-      border-radius: var(--radius-sm);
-      border: none;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-2));
-      color: #111827;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .ref-box {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-size: 13px;
-      outline: none;
-    }
-
-    .input:focus {
-      border-color: var(--accent-gold);
-    }
-
-    .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
-
-    .list-main {
-      min-width: 0;
-    }
-
-    .list-title {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .list-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .badge-pending {
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--accent-gold);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      white-space: nowrap;
-    }
-
-    .badge-earned {
-      font-size: 12px;
-      font-weight: 800;
-      color: #86efac;
-      white-space: nowrap;
-    }
-
-    .methods-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .method-chip {
-      padding: 9px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .method-chip.active {
-      border-color: var(--accent-gold);
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--accent-gold);
-    }
-
-    /* Settings Drawer / Modal at Top */
-    .settings-panel {
-      display: none;
-      margin-top: 10px;
-      background: #14192b;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-    }
-
-    .settings-panel.open {
-      display: block;
-    }
-
-    .lang-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .lang-btn {
-      padding: 9px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .lang-btn.active {
-      border-color: var(--accent-cyan);
-      background: rgba(34, 211, 238, 0.15);
-      color: var(--accent-cyan);
-    }
-
-    /* Bottom Navigation: 4 Tabs */
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: var(--nav-height);
-      background: rgba(11, 14, 24, 0.96);
-      border-top: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 40;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .nav-btn span.nav-ico {
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    .nav-btn.active {
-      color: var(--accent-gold);
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .nbtn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .nbtn.active { color: var(--gold); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <!-- Top User & Settings Header -->
-    <header class="top-bar">
-      <div class="user-box">
-        <div class="avatar-pair">
-          <div class="avatar a1">TQ</div>
-          <div class="avatar a2">★</div>
-        </div>
-        <div class="user-meta">
-          <div class="user-handle" id="topUsername">@rabbimovv_z</div>
-          <div class="user-sub" id="topSubStatus">Topqir Quiz • 20 bosqich</div>
+  <div class="wrap">
+    <div class="top">
+      <div class="user">
+        <div class="badges"><div class="badge b1">TQ</div><div class="badge b2">★</div></div>
+        <div>
+          <div class="uname" id="uName">@rabbimovv_z</div>
+          <div class="usub" id="uSub">Topqir Quiz • 20 bosqich</div>
         </div>
       </div>
-
-      <div class="top-actions">
-        <button class="icon-btn" id="openRefQuick" title="Referal">👥</button>
-        <button class="icon-btn" id="openWalletQuick" title="Hamyon">👛</button>
-        <button class="icon-btn" id="toggleSettingsBtn" title="Sozlamalar">⚙️</button>
-      </div>
-    </header>
-
-    <!-- Settings Panel (Top) -->
-    <section class="settings-panel" id="settingsPanel">
-      <div class="section-title" id="lblSettingsTitle">Sozlamalar</div>
-      <div class="sub-muted" id="lblLangDesc">Tilni tanlang — barcha menyu va savollar avtomatik yangilanadi:</div>
-      <div class="lang-row">
-        <button class="lang-btn active" data-lang="uz">🇺🇿 O'zbek</button>
-        <button class="lang-btn" data-lang="en">🇬🇧 English</button>
-        <button class="lang-btn" data-lang="ru">🇷🇺 Русский</button>
-      </div>
-      <div class="list-item">
-        <div class="list-main">
-          <div class="list-title" id="lblNotifDaily">Kunlik savol eslatmasi</div>
-          <div class="list-sub" id="lblNotifSub">Yangi bosqich ochilganda bildirishnoma</div>
-        </div>
-        <input type="checkbox" id="chkDailyNotif" checked />
-      </div>
-      <div class="list-item">
-        <div class="list-main">
-          <div class="list-title" id="lblChannelInfo">Rasmiy kanal</div>
-          <div class="list-sub">@topqir_quiz</div>
-        </div>
-        <a class="pill-btn" href="https://t.me/topqir_quiz" target="_blank" rel="noopener" id="btnOpenChannelSettings">Kanal</a>
-      </div>
-    </section>
-
-    <!-- Stage (Left) & Balance (Right) Strip -->
-    <div class="stage-strip">
-      <div class="stage-left" id="stageText">2-savol • 1 000 so‘m</div>
-      <div class="balance-right">
-        <div class="balance-label" id="lblBalance">Balans</div>
-        <div class="balance-val" id="balanceText">0 so‘m</div>
+      <div class="tbtns">
+        <button class="ibtn" type="button" onclick="switchTab('referal')">👥</button>
+        <button class="ibtn" type="button" onclick="switchTab('hamyon')">👛</button>
+        <button class="ibtn" type="button" onclick="toggleSettings()">⚙️</button>
       </div>
     </div>
 
-    <!-- Daily Question Reset Countdown -->
-    <div class="timer-banner">
-      <span id="lblResetInfo">Kunlik savollar yangilanish vaqti:</span>
-      <span class="timer-pill" id="resetTimer">00:00:00</span>
+    <div class="card hidden" id="settingsCard">
+      <div class="title" id="tSettings">Sozlamalar</div>
+      <div class="langs">
+        <button class="lang active" type="button" data-l="uz" onclick="setLang('uz')">🇺🇿 O'zbek</button>
+        <button class="lang" type="button" data-l="en" onclick="setLang('en')">🇬🇧 English</button>
+        <button class="lang" type="button" data-l="ru" onclick="setLang('ru')">🇷🇺 Русский</button>
+      </div>
+      <div class="row">
+        <div><strong id="tChannel">Rasmiy kanal</strong><div class="usub">@topqir_quiz</div></div>
+        <a class="pill" href="https://t.me/topqir_quiz" target="_blank" rel="noopener">Kanal</a>
+      </div>
     </div>
 
-    <!-- TAB 1: SAVOLLAR -->
-    <main id="tab-savollar" class="tab-view">
-      <div class="card highlight" id="subGateCard">
-        <div class="section-title" id="lblGateTitle">Avval kanalga obuna bo‘ling</div>
-        <p class="sub-muted" id="lblGateDesc">Savollarni boshlash va mukofot olish uchun @topqir_quiz kanaliga obuna bo‘ling va tasdiqlang.</p>
-        <div class="channel-row">
-          <div>
-            <div class="list-title">@topqir_quiz</div>
-            <div class="list-sub" id="lblGateChannelSub">Rasmiy yangiliklar va to‘lov hisobotlari</div>
-          </div>
-          <a class="pill-btn" href="https://t.me/topqir_quiz" target="_blank" rel="noopener" id="btnJoinGate">Obuna bo‘lish</a>
+    <div class="strip">
+      <div class="stage" id="stageLabel">1-savol • 500 so‘m</div>
+      <div class="bal"><small id="tBal">Balans</small><strong id="balVal">0 so‘m</strong></div>
+    </div>
+
+    <div class="timer">
+      <span id="tTimer">Kunlik savollar yangilanish vaqti:</span>
+      <span class="tpill" id="timerVal">00:00:00</span>
+    </div>
+
+    <!-- SAVOLLAR -->
+    <div id="view-savollar">
+      <div class="card" id="gateCard">
+        <div class="title" id="tGate">Avval kanalga obuna bo‘ling</div>
+        <p class="muted" id="tGateDesc">@topqir_quiz kanaliga obuna bo‘ling va tasdiqlang.</p>
+        <div class="row">
+          <div><strong>@topqir_quiz</strong><div class="usub" id="tGateSub">Rasmiy kanal</div></div>
+          <a class="pill" href="https://t.me/topqir_quiz" target="_blank" rel="noopener" id="tSubBtn">Obuna bo‘lish</a>
         </div>
-        <button class="btn btn-violet" id="btnConfirmGate">Obunani tasdiqlash</button>
-        <div class="status-note info" id="gateStatus"></div>
+        <button class="btn btn-violet" type="button" onclick="confirmSub('gateMsg')" id="tConfirmBtn">Obunani tasdiqlash</button>
+        <div class="msg okc" id="gateMsg"></div>
       </div>
 
-      <div class="card" id="quizCard">
-        <div class="q-meta">
-          <span id="qCounter">Savol 1 / 20</span>
-          <span class="difficulty-badge" id="qDiffBadge">Oson</span>
-        </div>
-        <h2 class="question-text" id="questionText">Yuklanmoqda...</h2>
-        <div class="options" id="optionsBox"></div>
-        <button class="btn btn-gold" id="submitAnswerBtn" disabled>Javobni tasdiqlash</button>
-        <div class="status-note info" id="quizStatus"></div>
+      <div class="card hidden" id="quizCard">
+        <div class="qhead"><span id="qNum">Savol 1 / 20</span><span id="qDiff">Oson</span></div>
+        <h2 class="qtext" id="qText"></h2>
+        <div class="opts" id="opts"></div>
+        <button class="btn btn-gold" type="button" id="ansBtn" onclick="submitAns()" disabled>Javobni tasdiqlash</button>
+        <div class="msg" id="qMsg"></div>
       </div>
-    </main>
+    </div>
 
-    <!-- TAB 2: OBUNA -->
-    <section id="tab-obuna" class="tab-view hidden">
-      <div class="card highlight">
-        <div class="section-title" id="lblSubTabTitle">Majburiy obuna holati</div>
-        <p class="sub-muted" id="lblSubTabDesc">Kanal obunasi faol bo‘lsa, barcha 20 ta savol va mukofotlar ochiq bo‘ladi.</p>
-        <div class="channel-row">
-          <div>
-            <div class="list-title">@topqir_quiz</div>
-            <div class="list-sub" id="subStateBadge">Tekshirilmagan</div>
-          </div>
-          <a class="pill-btn" href="https://t.me/topqir_quiz" target="_blank" rel="noopener" id="btnSubLink">Kanalga o‘tish</a>
-        </div>
-        <button class="btn btn-gold" id="btnCheckSubTab">Obunani tekshirish</button>
-        <div class="status-note info" id="subTabStatus"></div>
+    <!-- OBUNA -->
+    <div class="card hidden" id="view-obuna">
+      <div class="title" id="tSubTab">Majburiy obuna</div>
+      <div class="row">
+        <div><strong>@topqir_quiz</strong><div class="usub" id="subStatus">Tekshirilmagan</div></div>
+        <a class="pill" href="https://t.me/topqir_quiz" target="_blank" rel="noopener">Kanal</a>
       </div>
-    </section>
+      <button class="btn btn-gold" type="button" onclick="confirmSub('subMsg')" id="tCheckBtn">Obunani tekshirish</button>
+      <div class="msg okc" id="subMsg"></div>
+    </div>
 
-    <!-- TAB 3: REFERAL -->
-    <section id="tab-referal" class="tab-view hidden">
-      <div class="card highlight">
-        <div class="section-title" id="lblRefTitle">Referal dasturi (+5 000 so‘m)</div>
-        <p class="sub-muted" id="lblRefDesc">Do‘stingizni taklif qiling — qo‘shilgan do‘stlaringiz va ularning daromadi pastda ko‘rinadi.</p>
-
-        <div class="ref-box">
-          <input class="input" id="refLinkInput" readonly value="https://t.me/QuizvantaBot?startapp=ref_rabbimovv_z" />
-          <button class="pill-btn" id="btnCopyRef">Nusxa</button>
-        </div>
-
-        <button class="btn btn-violet" id="btnSimRef">+1 do‘st qo‘shish (sinov)</button>
-        <div class="status-note info" id="refStatus"></div>
-      </div>
-
+    <!-- REFERAL -->
+    <div class="hidden" id="view-referal">
       <div class="card">
-        <div class="section-title" id="lblRefListTitle">Taklif qilingan foydalanuvchilar</div>
-        <div id="referralList"></div>
+        <div class="title" id="tRef">Referal (+5 000 so‘m)</div>
+        <input class="inp" id="refLink" readonly value="https://t.me/QuizvantaBot?startapp=ref_rabbimovv_z" />
+        <button class="btn btn-violet" type="button" onclick="addDemoRef()" id="tAddRef">+1 do‘st qo‘shish (sinov)</button>
+        <div class="msg okc" id="refMsg"></div>
       </div>
-    </section>
-
-    <!-- TAB 4: HAMYON -->
-    <section id="tab-hamyon" class="tab-view hidden">
-      <div class="card highlight">
-        <div class="section-title" id="lblWalletTitle">Hamyon va pul chiqarish</div>
-        <p class="sub-muted" id="lblRulesText">
-          Qoidalar: minimal yechish summasi 200 000 so‘m va kamida 10 ta taklif qilingan do‘st bo‘lishi shart.
-        </p>
-
-        <div class="section-title" id="lblPayMethodsTitle">To‘lov turlari</div>
-        <div class="methods-grid" id="methodsGrid">
-          <button class="method-chip active" data-method="Uzcard">Uzcard</button>
-          <button class="method-chip" data-method="Humo">Humo</button>
-          <button class="method-chip" data-method="Visa">Visa</button>
-          <button class="method-chip" data-method="Click">Click</button>
-          <button class="method-chip" data-method="Payme">Payme</button>
-        </div>
-
-        <input class="input" id="payoutAccountInput" placeholder="Karta yoki hamyon raqamini kiriting" />
-        <button class="btn btn-gold" id="btnWithdraw">Ariza yuborish</button>
-        <div class="status-note info" id="walletStatus"></div>
-      </div>
-
       <div class="card">
-        <div class="section-title" id="lblHistoryTitle">To‘lov arizalari tarixi</div>
-        <div id="withdrawHistory"></div>
+        <div class="title" id="tRefList">Taklif qilinganlar</div>
+        <div id="refList"></div>
       </div>
-    </section>
+    </div>
+
+    <!-- HAMYON -->
+    <div class="hidden" id="view-hamyon">
+      <div class="card">
+        <div class="title" id="tWallet">Hamyon</div>
+        <p class="muted" id="tRules">Minimal yechish: 200 000 so‘m va kamida 10 ta do‘st.</p>
+        <div class="chips" id="chips">
+          <button class="chip active" type="button" onclick="pickMethod('Uzcard',this)">Uzcard</button>
+          <button class="chip" type="button" onclick="pickMethod('Humo',this)">Humo</button>
+          <button class="chip" type="button" onclick="pickMethod('Visa',this)">Visa</button>
+          <button class="chip" type="button" onclick="pickMethod('Click',this)">Click</button>
+          <button class="chip" type="button" onclick="pickMethod('Payme',this)">Payme</button>
+        </div>
+        <input class="inp" id="accInp" placeholder="Karta yoki hamyon raqami" />
+        <button class="btn btn-gold" type="button" onclick="withdrawReq()" id="tWithdraw">Ariza yuborish</button>
+        <div class="msg" id="wMsg"></div>
+      </div>
+      <div class="card">
+        <div class="title" id="tHist">Arizalar tarixi</div>
+        <div id="histList"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- Fixed Bottom 4-Tab Bar -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="savollar">
-      <span class="nav-ico">❓</span>
-      <span id="navSavollar">Savollar</span>
-    </button>
-    <button class="nav-btn" data-tab="obuna">
-      <span class="nav-ico">📢</span>
-      <span id="navObuna">Obuna</span>
-    </button>
-    <button class="nav-btn" data-tab="referal">
-      <span class="nav-ico">👥</span>
-      <span id="navReferal">Referal</span>
-    </button>
-    <button class="nav-btn" data-tab="hamyon">
-      <span class="nav-ico">👛</span>
-      <span id="navHamyon">Hamyon</span>
-    </button>
+  <nav class="nav">
+    <button class="nbtn active" id="nav-savollar" type="button" onclick="switchTab('savollar')">❓<span id="n1">Savollar</span></button>
+    <button class="nbtn" id="nav-obuna" type="button" onclick="switchTab('obuna')">📢<span id="n2">Obuna</span></button>
+    <button class="nbtn" id="nav-referal" type="button" onclick="switchTab('referal')">👥<span id="n3">Referal</span></button>
+    <button class="nbtn" id="nav-hamyon" type="button" onclick="switchTab('hamyon')">👛<span id="n4">Hamyon</span></button>
   </nav>
 
   <script>
-    (function () {
-      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      if (tg) {
-        tg.ready();
-        tg.expand();
+    const QS = [
+      { r: 500, d: "Oson", q: "Bir sutkada nechta soat bor?", o: ["12", "24", "36", "48"], a: 1 },
+      { r: 1000, d: "Oson", q: "Suvning kimyoviy formulasi qaysi?", o: ["CO2", "H2O", "O2", "NaCl"], a: 1 },
+      { r: 1500, d: "Oson", q: "Yerning tabiiy yo‘ldoshi qaysi?", o: ["Mars", "Oy", "Venera", "Yupiter"], a: 1 },
+      { r: 2000, d: "Oson", q: "Uchburchakning nechta burchagi bor?", o: ["2", "3", "4", "5"], a: 1 },
+      { r: 2500, d: "Oson", q: "Quyoshga eng yaqin sayyora qaysi?", o: ["Merkuriy", "Neptun", "Saturn", "Uran"], a: 0 },
+      { r: 3000, d: "O‘rta", q: "1 kilogrammda necha gramm bor?", o: ["100", "500", "1000", "10000"], a: 2 },
+      { r: 3500, d: "O‘rta", q: "Haroratni o‘lchaydigan asbob?", o: ["Kompas", "Termometr", "Barometr", "Soat"], a: 1 },
+      { r: 4000, d: "O‘rta", q: "Eng katta okean qaysi?", o: ["Atlantika", "Hind", "Tinch", "Shimoliy"], a: 2 },
+      { r: 4500, d: "O‘rta", q: "15 × 4 nechaga teng?", o: ["45", "50", "60", "75"], a: 2 },
+      { r: 5000, d: "O‘rta", q: "Yorug‘lik tezligi taxminan qancha?", o: ["300 000 km/s", "30 000 km/s", "3 000 km/s", "100 km/s"], a: 0 },
+      { r: 5500, d: "O‘rta+", q: "HTML nima uchun ishlatiladi?", o: ["Veb tuzilmasi", "Kabel", "Batareya", "Printer"], a: 0 },
+      { r: 6000, d: "O‘rta+", q: "Inson tanasidagi eng katta organ?", o: ["Jigar", "Teri", "Yurak", "O‘pka"], a: 1 },
+      { r: 6500, d: "Qiyin", q: "Kvadrat perimetri 36 sm bo‘lsa, tomoni?", o: ["6 sm", "9 sm", "12 sm", "18 sm"], a: 1 },
+      { r: 7000, d: "Qiyin", q: "Halqalari bilan mashhur sayyora?", o: ["Mars", "Saturn", "Merkuriy", "Venera"], a: 1 },
+      { r: 7500, d: "Qiyin", q: "1 bayt necha bit?", o: ["4", "8", "16", "32"], a: 1 },
+      { r: 8000, d: "Qiyin", q: "Geografik qit’alar soni nechta?", o: ["5", "6", "7", "8"], a: 2 },
+      { r: 8500, d: "Murakkab", q: "Oltin kimyoviy belgisi?", o: ["Ag", "Au", "Fe", "Cu"], a: 1 },
+      { r: 9000, d: "Murakkab", q: "2^6 nechaga teng?", o: ["32", "48", "64", "128"], a: 2 },
+      { r: 9500, d: "Murakkab", q: "Fotosintezda o‘simlik yutadigan gaz?", o: ["Kislorod", "CO2", "Azot", "Vodorod"], a: 1 },
+      { r: 10000, d: "Final", q: "Ekvator Yerni nimaga ajratadi?", o: ["Shimol/Janub", "Sharq/G‘arb", "Ich/Tash", "Kun/Tun"], a: 0 }
+    ];
+
+    const LANGS = {
+      uz: { bal: "Balans", timer: "Kunlik savollar yangilanish vaqti:", n1: "Savollar", n2: "Obuna", n3: "Referal", n4: "Hamyon", wait: "Kutilmoqda" },
+      en: { bal: "Balance", timer: "Daily reset in:", n1: "Quiz", n2: "Channel", n3: "Referral", n4: "Wallet", wait: "Pending" },
+      ru: { bal: "Баланс", timer: "Обновление через:", n1: "Вопросы", n2: "Канал", n3: "Рефералы", n4: "Кошелёк", wait: "Ожидает" }
+    };
+
+    let st = { lang: "uz", sub: false, bal: 0, qi: 0, method: "Uzcard", refs: [], hist: [] };
+    try { const s = JSON.parse(localStorage.getItem("tq_v3") || "null"); if (s) st = Object.assign(st, s); } catch (e) {}
+    let sel = null;
+
+    function save() { try { localStorage.setItem("tq_v3", JSON.stringify(st)); } catch (e) {} }
+    function fmt(n) { return Number(n || 0).toLocaleString("en-US").replace(/,/g, " ") + " so‘m"; }
+
+    function switchTab(t) {
+      ["savollar", "obuna", "referal", "hamyon"].forEach(k => {
+        document.getElementById("view-" + k).classList.toggle("hidden", k !== t);
+        document.getElementById("nav-" + k).classList.toggle("active", k === t);
+      });
+    }
+
+    function toggleSettings() {
+      document.getElementById("settingsCard").classList.toggle("hidden");
+    }
+
+    function setLang(l) {
+      st.lang = l; save();
+      const t = LANGS[l] || LANGS.uz;
+      document.getElementById("tBal").textContent = t.bal;
+      document.getElementById("tTimer").textContent = t.timer;
+      document.getElementById("n1").textContent = t.n1;
+      document.getElementById("n2").textContent = t.n2;
+      document.getElementById("n3").textContent = t.n3;
+      document.getElementById("n4").textContent = t.n4;
+      document.querySelectorAll(".lang").forEach(b => b.classList.toggle("active", b.dataset.l === l));
+      renderHist();
+    }
+
+    function confirmSub(elId) {
+      st.sub = true; save();
+      document.getElementById(elId).textContent = "@topqir_quiz ✓";
+      renderGate();
+    }
+
+    function renderGate() {
+      document.getElementById("gateCard").classList.toggle("hidden", st.sub);
+      document.getElementById("quizCard").classList.toggle("hidden", !st.sub);
+      document.getElementById("subStatus").textContent = st.sub ? "Faol ✓" : "Tekshirilmagan";
+    }
+
+    function renderQ() {
+      const q = QS[st.qi % QS.length];
+      sel = null;
+      document.getElementById("stageLabel").textContent = (st.qi + 1) + "-savol • " + fmt(q.r);
+      document.getElementById("balVal").textContent = fmt(st.bal);
+      document.getElementById("qNum").textContent = "Savol " + (st.qi + 1) + " / 20";
+      document.getElementById("qDiff").textContent = q.d;
+      document.getElementById("qText").textContent = q.q;
+      document.getElementById("ansBtn").disabled = true;
+      document.getElementById("qMsg").textContent = "";
+      const box = document.getElementById("opts");
+      box.innerHTML = "";
+      const L = ["A", "B", "C", "D"];
+      q.o.forEach((txt, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt";
+        b.textContent = L[i] + ") " + txt;
+        b.onclick = () => {
+          sel = i;
+          box.querySelectorAll(".opt").forEach((x, k) => x.classList.toggle("sel", k === i));
+          document.getElementById("ansBtn").disabled = false;
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function submitAns() {
+      if (sel === null) return;
+      const q = QS[st.qi % QS.length];
+      const opts = document.querySelectorAll("#opts .opt");
+      const msg = document.getElementById("qMsg");
+      if (sel === q.a) {
+        opts[sel].classList.add("ok");
+        st.bal += q.r;
+        st.qi = (st.qi + 1) % QS.length;
+        msg.className = "msg okc"; msg.textContent = "+" + fmt(q.r);
+      } else {
+        opts[sel].classList.add("err"); opts[q.a].classList.add("ok");
+        msg.className = "msg errc"; msg.textContent = "✗";
       }
+      save();
+      document.getElementById("balVal").textContent = fmt(st.bal);
+      setTimeout(renderQ, 500);
+    }
 
-      // 20 universal questions from easy (1) to hard (20), rewards 500 -> 10,000 som
-      const QUESTIONS = [
-        {
-          reward: 500,
-          diff: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
-          q: {
-            uz: "Bir sutkada nechta soat bor?",
-            en: "How many hours are in a single day?",
-            ru: "Сколько часов в одних сутках?"
-          },
-          opts: {
-            uz: ["12 soat", "24 soat", "36 soat", "48 soat"],
-            en: ["12 hours", "24 hours", "36 hours", "48 hours"],
-            ru: ["12 часов", "24 часа", "36 часов", "48 часов"]
-          },
-          ans: 1
-        },
-        {
-          reward: 1000,
-          diff: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
-          q: {
-            uz: "Suvning kimyoviy formulasi qaysi?",
-            en: "What is the chemical formula of water?",
-            ru: "Какая химическая формула у воды?"
-          },
-          opts: {
-            uz: ["CO2", "H2O", "O2", "NaCl"],
-            en: ["CO2", "H2O", "O2", "NaCl"],
-            ru: ["CO2", "H2O", "O2", "NaCl"]
-          },
-          ans: 1
-        },
-        {
-          reward: 1500,
-          diff: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
-          q: {
-            uz: "Yer sayyorasining tabiiy yo‘ldoshi nima deb ataladi?",
-            en: "What is the natural satellite of Earth called?",
-            ru: "Как называется естественный спутник Земли?"
-          },
-          opts: {
-            uz: ["Mars", "Oy", "Venera", "Yupiter"],
-            en: ["Mars", "Moon", "Venus", "Jupiter"],
-            ru: ["Марс", "Луна", "Венера", "Юпитер"]
-          },
-          ans: 1
-        },
-        {
-          reward: 2000,
-          diff: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
-          q: {
-            uz: "Uchburchakning nechta burchagi bor?",
-            en: "How many angles does a triangle have?",
-            ru: "Сколько углов у треугольника?"
-          },
-          opts: {
-            uz: ["2 ta", "3 ta", "4 ta", "5 ta"],
-            en: ["2", "3", "4", "5"],
-            ru: ["2", "3", "4", "5"]
-          },
-          ans: 1
-        },
-        {
-          reward: 2500,
-          diff: { uz: "Oson", en: "Easy", ru: "Лёгкий" },
-          q: {
-            uz: "Quyosh tizimida Quyoshga eng yaqin sayyora qaysi?",
-            en: "Which planet in the Solar System is closest to the Sun?",
-            ru: "Какая планета Солнечной системы ближе всего к Солнцу?"
-          },
-          opts: {
-            uz: ["Merkuriy", "Neptun", "Saturn", "Uran"],
-            en: ["Mercury", "Neptune", "Saturn", "Uranus"],
-            ru: ["Меркурий", "Нептун", "Сатурн", "Уран"]
-          },
-          ans: 0
-        },
-        {
-          reward: 3000,
-          diff: { uz: "O‘rta", en: "Medium", ru: "Средний" },
-          q: {
-            uz: "Bir kilogrammda necha gramm bor?",
-            en: "How many grams are in one kilogram?",
-            ru: "Сколько граммов в одном килограмме?"
-          },
-          opts: {
-            uz: ["100 g", "500 g", "1 000 g", "10 000 g"],
-            en: ["100 g", "500 g", "1,000 g", "10,000 g"],
-            ru: ["100 г", "500 г", "1 000 г", "10 000 г"]
-          },
-          ans: 2
-        },
-        {
-          reward: 3500,
-          diff: { uz: "O‘rta", en: "Medium", ru: "Средний" },
-          q: {
-            uz: "Qaysi asbob haroratni o‘lchaydi?",
-            en: "Which instrument measures temperature?",
-            ru: "Какой прибор измеряет температуру?"
-          },
-          opts: {
-            uz: ["Kompas", "Termometr", "Barometr", "Sekundomer"],
-            en: ["Compass", "Thermometer", "Barometer", "Stopwatch"],
-            ru: ["Компас", "Термометр", "Барометр", "Секундомер"]
-          },
-          ans: 1
-        },
-        {
-          reward: 4000,
-          diff: { uz: "O‘rta", en: "Medium", ru: "Средний" },
-          q: {
-            uz: "Okeanlarning eng kattasi qaysi?",
-            en: "Which is the largest ocean on Earth?",
-            ru: "Какой океан самый большой на Земле?"
-          },
-          opts: {
-            uz: ["Atlantika", "Hind", "Tinch", "Shimoliy Muz"],
-            en: ["Atlantic", "Indian", "Pacific", "Arctic"],
-            ru: ["Атлантический", "Индийский", "Тихий", "Северный Ледовитый"]
-          },
-          ans: 2
-        },
-        {
-          reward: 4500,
-          diff: { uz: "O‘rta", en: "Medium", ru: "Средний" },
-          q: {
-            uz: "15 × 4 natijasi nechaga teng?",
-            en: "What is the result of 15 × 4?",
-            ru: "Чему равен результат 15 × 4?"
-          },
-          opts: {
-            uz: ["45", "50", "60", "75"],
-            en: ["45", "50", "60", "75"],
-            ru: ["45", "50", "60", "75"]
-          },
-          ans: 2
-        },
-        {
-          reward: 5000,
-          diff: { uz: "O‘rta", en: "Medium", ru: "Средний" },
-          q: {
-            uz: "Yorug‘lik vakuumda taxminan qancha tezlikda harakatlanadi?",
-            en: "Approximately how fast does light travel in a vacuum?",
-            ru: "С какой примерной скоростью распространяется свет в вакууме?"
-          },
-          opts: {
-            uz: ["300 000 km/s", "30 000 km/s", "3 000 km/s", "150 000 km/s"],
-            en: ["300,000 km/s", "30,000 km/s", "3,000 km/s", "150,000 km/s"],
-            ru: ["300 000 км/с", "30 000 км/с", "3 000 км/с", "150 000 км/с"]
-          },
-          ans: 0
-        },
-        {
-          reward: 5500,
-          diff: { uz: "O‘rta+", en: "Medium+", ru: "Выше среднего" },
-          q: {
-            uz: "Kompyuterda HTML asosan nima uchun ishlatiladi?",
-            en: "What is HTML primarily used for on the web?",
-            ru: "Для чего в основном используется HTML в вебе?"
-          },
-          opts: {
-            uz: ["Veb-sahifa tuzilmasi", "Ma’lumotlar bazasi", "Tarmoq kabeli", "Videokarta drayveri"],
-            en: ["Web page structure", "Database engine", "Network cable", "GPU driver"],
-            ru: ["Структура веб-страницы", "База данных", "Сетевой кабель", "Драйвер видеокарты"]
-          },
-          ans: 0
-        },
-        {
-          reward: 6000,
-          diff: { uz: "O‘rta+", en: "Medium+", ru: "Выше среднего" },
-          q: {
-            uz: "Odam organizmidagi eng katta organ qaysi?",
-            en: "Which is the largest organ of the human body?",
-            ru: "Какой орган человеческого тела самый крупный?"
-          },
-          opts: {
-            uz: ["Jigar", "Teri", "Yurak", "O‘pka"],
-            en: ["Liver", "Skin", "Heart", "Lungs"],
-            ru: ["Печень", "Кожа", "Сердце", "Лёгкие"]
-          },
-          ans: 1
-        },
-        {
-          reward: 6500,
-          diff: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
-          q: {
-            uz: "Kvadratning perimetri 36 sm bo‘lsa, bir tomoni necha sm?",
-            en: "If a square has a perimeter of 36 cm, how long is one side?",
-            ru: "Если периметр квадрата 36 см, какова длина одной стороны?"
-          },
-          opts: {
-            uz: ["6 sm", "9 sm", "12 sm", "18 sm"],
-            en: ["6 cm", "9 cm", "12 cm", "18 cm"],
-            ru: ["6 см", "9 см", "12 см", "18 см"]
-          },
-          ans: 1
-        },
-        {
-          reward: 7000,
-          diff: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
-          q: {
-            uz: "Qaysi sayyora halqalari bilan mashhur?",
-            en: "Which planet is famous for its prominent ring system?",
-            ru: "Какая планета известна своей системой колец?"
-          },
-          opts: {
-            uz: ["Mars", "Saturn", "Merkuriy", "Venera"],
-            en: ["Mars", "Saturn", "Mercury", "Venus"],
-            ru: ["Марс", "Сатурн", "Меркурий", "Венера"]
-          },
-          ans: 1
-        },
-        {
-          reward: 7500,
-          diff: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
-          q: {
-            uz: "Bir bayt necha bitdan iborat?",
-            en: "How many bits are in one byte?",
-            ru: "Сколько бит в одном байте?"
-          },
-          opts: {
-            uz: ["4 bit", "8 bit", "16 bit", "32 bit"],
-            en: ["4 bits", "8 bits", "16 bits", "32 bits"],
-            ru: ["4 бита", "8 бит", "16 бит", "32 бита"]
-          },
-          ans: 1
-        },
-        {
-          reward: 8000,
-          diff: { uz: "Qiyin", en: "Hard", ru: "Сложный" },
-          q: {
-            uz: "Qit’alar soni nechta (umumiy geografik tasnifda)?",
-            en: "How many continents are there in standard geography?",
-            ru: "Сколько материков выделяют в стандартной географии?"
-          },
-          opts: {
-            uz: ["5 ta", "6 ta", "7 ta", "8 ta"],
-            en: ["5", "6", "7", "8"],
-            ru: ["5", "6", "7", "8"]
-          },
-          ans: 2
-        },
-        {
-          reward: 8500,
-          diff: { uz: "Murakkab", en: "Expert", ru: "Экспертный" },
-          q: {
-            uz: "Oltin kimyoviy jadvalda qanday belgilandi?",
-            en: "What is the chemical symbol for gold on the periodic table?",
-            ru: "Какой химический символ у золота в таблице элементов?"
-          },
-          opts: {
-            uz: ["Ag", "Au", "Fe", "Cu"],
-            en: ["Ag", "Au", "Fe", "Cu"],
-            ru: ["Ag", "Au", "Fe", "Cu"]
-          },
-          ans: 1
-        },
-        {
-          reward: 9000,
-          diff: { uz: "Murakkab", en: "Expert", ru: "Экспертный" },
-          q: {
-            uz: "2 ning 6-darajasi (2^6) nechaga teng?",
-            en: "What is 2 to the power of 6 (2^6)?",
-            ru: "Чему равно 2 в 6-й степени (2^6)?"
-          },
-          opts: {
-            uz: ["32", "48", "64", "128"],
-            en: ["32", "48", "64", "128"],
-            ru: ["32", "48", "64", "128"]
-          },
-          ans: 2
-        },
-        {
-          reward: 9500,
-          diff: { uz: "Murakkab", en: "Expert", ru: "Экспертный" },
-          q: {
-            uz: "O‘simliklar fotosintez jarayonida qaysi gazni yutadi?",
-            en: "Which gas do plants absorb during photosynthesis?",
-            ru: "Какой газ поглощают растения при фотосинтезе?"
-          },
-          opts: {
-            uz: ["Kislorod", "Karbonat angidrid", "Azot", "Vodorod"],
-            en: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"],
-            ru: ["Кислород", "Углекислый газ", "Азот", "Водород"]
-          },
-          ans: 1
-        },
-        {
-          reward: 10000,
-          diff: { uz: "Final", en: "Final", ru: "Финал" },
-          q: {
-            uz: "Ekvator chizig‘i Yerni qanday ikki qismga ajratadi?",
-            en: "Into which two hemispheres does the Equator divide Earth?",
-            ru: "На какие два полушария экватор делит Землю?"
-          },
-          opts: {
-            uz: ["Shimoliy va Janubiy", "Sharqiy va G‘arbiy", "Yuqori va Quyi", "Ichki va Tashqi"],
-            en: ["Northern and Southern", "Eastern and Western", "Upper and Lower", "Inner and Outer"],
-            ru: ["Северное и Южное", "Восточное и Западное", "Верхнее и Нижнее", "Внутреннее и Внешнее"]
-          },
-          ans: 0
-        }
-      ];
+    function addDemoRef() {
+      const names = ["Azizbek K.", "Madina S.", "Javohir T.", "Dilnoza R."];
+      const earned = [9000, 14500, 6500, 18000];
+      const i = st.refs.length % names.length;
+      st.refs.unshift({ name: names[i] + " #" + (st.refs.length + 1), earned: earned[i] });
+      st.bal += 5000; save();
+      document.getElementById("balVal").textContent = fmt(st.bal);
+      document.getElementById("refMsg").textContent = "+5 000 so‘m";
+      renderRefs();
+    }
 
-      const STORAGE_KEY = "topqir_quiz_state_v2";
-      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    function renderRefs() {
+      const el = document.getElementById("refList");
+      if (!st.refs.length) { el.innerHTML = '<div class="muted">—</div>'; return; }
+      el.innerHTML = st.refs.map(r => `<div class="row"><div><strong>${r.name}</strong><div class="usub">${fmt(r.earned)}</div></div><span class="tag-wait">+5 000 so‘m</span></div>`).join("");
+    }
 
-      const defaultState = {
-        lang: "uz",
-        subscribed: false,
-        balance: 0,
-        qIndex: 0,
-        dailyUsed: 0,
-        dailyLimit: 20,
-        dailyNotif: true,
-        paymentMethod: "Uzcard",
-        referrals: [],
-        withdrawals: []
-      };
+    function pickMethod(m, btn) {
+      st.method = m; save();
+      document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c === btn));
+    }
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...defaultState };
-          return { ...defaultState, ...JSON.parse(raw) };
-        } catch (e) {
-          return { ...defaultState };
-        }
+    function withdrawReq() {
+      const acc = document.getElementById("accInp").value.trim();
+      const msg = document.getElementById("wMsg");
+      if (acc.length < 6) { msg.className = "msg errc"; msg.textContent = "8600 •••• •••• ••••"; return; }
+      if (st.bal < 200000 || st.refs.length < 10) {
+        msg.className = "msg errc";
+        msg.textContent = fmt(st.bal) + " / 200 000 so‘m • " + st.refs.length + "/10";
+        return;
       }
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      st.hist.unshift({ amt: st.bal, m: st.method, acc, t: `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}` });
+      st.bal = 0; save();
+      document.getElementById("accInp").value = "";
+      document.getElementById("balVal").textContent = fmt(0);
+      msg.className = "msg okc"; msg.textContent = "Kutilmoqda ✓";
+      renderHist();
+    }
 
-      let state = loadState();
-      let selectedOption = null;
+    function renderHist() {
+      const t = LANGS[st.lang] || LANGS.uz;
+      const el = document.getElementById("histList");
+      if (!st.hist.length) { el.innerHTML = '<div class="muted">—</div>'; return; }
+      el.innerHTML = st.hist.map(h => `<div class="row"><div><strong>${fmt(h.amt)} • ${h.m}</strong><div class="usub">${h.t} • ${h.acc}</div></div><span class="tag-wait">${t.wait}</span></div>`).join("");
+    }
 
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
-      }
+    function tick() {
+      const n = new Date(), tom = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+      const s = Math.max(0, Math.floor((tom - n) / 1000));
+      const p = x => String(x).padStart(2, "0");
+      document.getElementById("timerVal").textContent = `${p(Math.floor(s/3600))}:${p(Math.floor((s%3600)/60))}:${p(s%60)}`;
+    }
 
-      const I18N = {
-        uz: {
-          subStatus: "Topqir Quiz • 20 bosqich",
-          balance: "Balans",
-          resetInfo: "Kunlik savollar yangilanish vaqti:",
-          gateTitle: "Avval kanalga obuna bo‘ling",
-          gateDesc: "Savollarni boshlash va mukofot olish uchun @topqir_quiz kanaliga obuna bo‘ling va tasdiqlang.",
-          gateSub: "Rasmiy yangiliklar va to‘lov hisobotlari",
-          joinBtn: "Obuna bo‘lish",
-          confirmGate: "Obunani tasdiqlash",
-          submitAnswer: "Javobni tasdiqlash",
-          navSavollar: "Savollar",
-          navObuna: "Obuna",
-          navReferal: "Referal",
-          navHamyon: "Hamyon",
-          settingsTitle: "Sozlamalar",
-          langDesc: "Tilni tanlang — barcha menyu va savollar avtomatik yangilanadi:",
-          notifDaily: "Kunlik savol eslatmasi",
-          notifSub: "Yangi bosqich ochilganda bildirishnoma",
-          channelInfo: "Rasmiy kanal",
-          openChannel: "Kanal",
-          subTabTitle: "Majburiy obuna holati",
-          subTabDesc: "Kanal obunasi faol bo‘lsa, barcha 20 ta savol va mukofotlar ochiq bo‘ladi.",
-          subLink: "Kanalga o‘tish",
-          checkSub: "Obunani tekshirish",
-          refTitle: "Referal dasturi (+5 000 so‘m)",
-          refDesc: "Do‘stingizni taklif qiling — qo‘shilgan do‘stlaringiz va ularning daromadi pastda ko‘rinadi.",
-          copyBtn: "Nusxa",
-          simRef: "+1 do‘st qo‘shish (sinov)",
-          refListTitle: "Taklif qilingan foydalanuvchilar",
-          walletTitle: "Hamyon va pul chiqarish",
-          rulesText: "Qoidalar: minimal yechish summasi 200 000 so‘m va kamida 10 ta taklif qilingan do‘st bo‘lishi shart.",
-          payMethodsTitle: "To‘lov turlari",
-          accountPlaceholder: "Karta yoki hamyon raqamini kiriting",
-          withdrawBtn: "Ariza yuborish",
-          historyTitle: "To‘lov arizalari tarixi",
-          pending: "Kutilmoqda",
-          noRefs: "Hali taklif qilingan foydalanuvchilar yo‘q.",
-          noHistory: "Hali to‘lov arizalari yuborilmagan.",
-          earnedLabel: "Ishlagani:"
-        },
-        en: {
-          subStatus: "Topqir Quiz • 20 levels",
-          balance: "Balance",
-          resetInfo: "Daily questions reset in:",
-          gateTitle: "Subscribe to the channel first",
-          gateDesc: "Subscribe to @topqir_quiz and confirm to unlock questions and rewards.",
-          gateSub: "Official updates and payout reports",
-          joinBtn: "Subscribe",
-          confirmGate: "Confirm subscription",
-          submitAnswer: "Submit answer",
-          navSavollar: "Quiz",
-          navObuna: "Channel",
-          navReferal: "Referral",
-          navHamyon: "Wallet",
-          settingsTitle: "Settings",
-          langDesc: "Select language — menus and questions update immediately:",
-          notifDaily: "Daily quiz reminder",
-          notifSub: "Notify when a new stage opens",
-          channelInfo: "Official channel",
-          openChannel: "Channel",
-          subTabTitle: "Mandatory subscription",
-          subTabDesc: "Keep the channel subscription active to access all 20 questions and rewards.",
-          subLink: "Open channel",
-          checkSub: "Check subscription",
-          refTitle: "Referral program (+5,000 so‘m)",
-          refDesc: "Invite friends — your invited users and how much each earned appear below.",
-          copyBtn: "Copy",
-          simRef: "+1 friend joined (test)",
-          refListTitle: "Invited users",
-          walletTitle: "Wallet & withdrawals",
-          rulesText: "Rules: minimum withdrawal is 200,000 so‘m and at least 10 invited friends are required.",
-          payMethodsTitle: "Payment methods",
-          accountPlaceholder: "Enter card or wallet number",
-          withdrawBtn: "Submit request",
-          historyTitle: "Withdrawal requests history",
-          pending: "Pending",
-          noRefs: "No invited users yet.",
-          noHistory: "No withdrawal requests yet.",
-          earnedLabel: "Earned:"
-        },
-        ru: {
-          subStatus: "Topqir Quiz • 20 уровней",
-          balance: "Баланс",
-          resetInfo: "Обновление ежедневных вопросов через:",
-          gateTitle: "Сначала подпишитесь на канал",
-          gateDesc: "Подпишитесь на @topqir_quiz и подтвердите, чтобы открыть вопросы и награды.",
-          gateSub: "Официальные новости и отчёты о выплатах",
-          joinBtn: "Подписаться",
-          confirmGate: "Подтвердить подписку",
-          submitAnswer: "Подтвердить ответ",
-          navSavollar: "Вопросы",
-          navObuna: "Канал",
-          navReferal: "Рефералы",
-          navHamyon: "Кошелёк",
-          settingsTitle: "Настройки",
-          langDesc: "Выберите язык — интерфейс и вопросы обновятся сразу:",
-          notifDaily: "Напоминание о вопросах",
-          notifSub: "Уведомление при открытии этапа",
-          channelInfo: "Официальный канал",
-          openChannel: "Канал",
-          subTabTitle: "Обязательная подписка",
-          subTabDesc: "Подписка на канал открывает доступ ко всем 20 вопросам и наградам.",
-          subLink: "Перейти в канал",
-          checkSub: "Проверить подписку",
-          refTitle: "Реферальная программа (+5 000 сум)",
-          refDesc: "Приглашайте друзей — список приглашённых и их заработок отображаются ниже.",
-          copyBtn: "Копия",
-          simRef: "+1 друг зашёл (тест)",
-          refListTitle: "Приглашённые пользователи",
-          walletTitle: "Кошелёк и вывод средств",
-          rulesText: "Правила: минимум для вывода 200 000 сум и не менее 10 приглашённых друзей.",
-          payMethodsTitle: "Способы оплаты",
-          accountPlaceholder: "Введите номер карты или кошелька",
-          withdrawBtn: "Отправить заявку",
-          historyTitle: "История заявок на вывод",
-          pending: "Ожидает",
-          noRefs: "Пока нет приглашённых пользователей.",
-          noHistory: "Заявок на вывод пока нет.",
-          earnedLabel: "Заработал:"
-        }
-      };
-
-      function fmtSom(num) {
-        return Number(num || 0).toLocaleString("en-US").replace(/,/g, " ") + " so‘m";
-      }
-
-      function nowDateTimeStr() {
-        const d = new Date();
-        const pad = (n) => String(n).padStart(2, "0");
-        return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-      }
-
-      function updateResetCountdown() {
-        const now = new Date();
-        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-        const diff = Math.max(0, Math.floor((tomorrow - now) / 1000));
-        const h = String(Math.floor(diff / 3600)).padStart(2, "0");
-        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
-        const s = String(diff % 60).padStart(2, "0");
-        const el = document.getElementById("resetTimer");
-        if (el) el.textContent = `${h}:${m}:${s}`;
-      }
-
-      function applyLanguage() {
-        const t = I18N[state.lang] || I18N.uz;
-        const uname = tgUser && tgUser.username ? "@" + tgUser.username : "@rabbimovv_z";
-        document.getElementById("topUsername").textContent = uname;
-        document.getElementById("topSubStatus").textContent = t.subStatus;
-        document.getElementById("lblBalance").textContent = t.balance;
-        document.getElementById("balanceText").textContent = fmtSom(state.balance);
-        document.getElementById("lblResetInfo").textContent = t.resetInfo;
-
-        document.getElementById("lblGateTitle").textContent = t.gateTitle;
-        document.getElementById("lblGateDesc").textContent = t.gateDesc;
-        document.getElementById("lblGateChannelSub").textContent = t.gateSub;
-        document.getElementById("btnJoinGate").textContent = t.joinBtn;
-        document.getElementById("btnConfirmGate").textContent = t.confirmGate;
-        document.getElementById("submitAnswerBtn").textContent = t.submitAnswer;
-
-        document.getElementById("navSavollar").textContent = t.navSavollar;
-        document.getElementById("navObuna").textContent = t.navObuna;
-        document.getElementById("navReferal").textContent = t.navReferal;
-        document.getElementById("navHamyon").textContent = t.navHamyon;
-
-        document.getElementById("lblSettingsTitle").textContent = t.settingsTitle;
-        document.getElementById("lblLangDesc").textContent = t.langDesc;
-        document.getElementById("lblNotifDaily").textContent = t.notifDaily;
-        document.getElementById("lblNotifSub").textContent = t.notifSub;
-        document.getElementById("lblChannelInfo").textContent = t.channelInfo;
-        document.getElementById("btnOpenChannelSettings").textContent = t.openChannel;
-
-        document.getElementById("lblSubTabTitle").textContent = t.subTabTitle;
-        document.getElementById("lblSubTabDesc").textContent = t.subTabDesc;
-        document.getElementById("btnSubLink").textContent = t.subLink;
-        document.getElementById("btnCheckSubTab").textContent = t.checkSub;
-
-        document.getElementById("lblRefTitle").textContent = t.refTitle;
-        document.getElementById("lblRefDesc").textContent = t.refDesc;
-        document.getElementById("btnCopyRef").textContent = t.copyBtn;
-        document.getElementById("btnSimRef").textContent = t.simRef;
-        document.getElementById("lblRefListTitle").textContent = t.refListTitle;
-
-        document.getElementById("lblWalletTitle").textContent = t.walletTitle;
-        document.getElementById("lblRulesText").textContent = t.rulesText;
-        document.getElementById("lblPayMethodsTitle").textContent = t.payMethodsTitle;
-        document.getElementById("payoutAccountInput").placeholder = t.accountPlaceholder;
-        document.getElementById("btnWithdraw").textContent = t.withdrawBtn;
-        document.getElementById("lblHistoryTitle").textContent = t.historyTitle;
-
-        document.querySelectorAll(".lang-btn").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.lang === state.lang);
-        });
-      }
-
-      function renderQuestion() {
-        const idx = Math.min(state.qIndex, QUESTIONS.length - 1);
-        const item = QUESTIONS[idx];
-        const stageNum = idx + 1;
-        document.getElementById("stageText").textContent = `${stageNum}-savol • ${fmtSom(item.reward)}`;
-        document.getElementById("balanceText").textContent = fmtSom(state.balance);
-        document.getElementById("qCounter").textContent = `${stageNum} / ${QUESTIONS.length}`;
-        document.getElementById("qDiffBadge").textContent = item.diff[state.lang] || item.diff.uz;
-        document.getElementById("questionText").textContent = item.q[state.lang] || item.q.uz;
-
-        const optsBox = document.getElementById("optionsBox");
-        optsBox.innerHTML = "";
-        selectedOption = null;
-        document.getElementById("submitAnswerBtn").disabled = true;
-        document.getElementById("quizStatus").textContent = "";
-        document.getElementById("quizStatus").className = "status-note info";
-
-        const letters = ["A", "B", "C", "D"];
-        const opts = item.opts[state.lang] || item.opts.uz;
-
-        opts.forEach((optText, i) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "option-btn";
-          btn.innerHTML = `<span class="opt-key">${letters[i]}</span><span>${optText}</span>`;
-          btn.addEventListener("click", () => {
-            selectedOption = i;
-            optsBox.querySelectorAll(".option-btn").forEach((b, k) => {
-              b.classList.toggle("selected", k === i);
-            });
-            document.getElement
+    setLang(st.lang);
+    renderGate();
+    renderQ();
+    renderRefs();
+    renderHist();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
